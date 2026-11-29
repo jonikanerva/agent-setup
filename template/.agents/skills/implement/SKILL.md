@@ -75,14 +75,13 @@ uses `--force-with-lease`; it invalidates old review evidence.
 The local `DOCTRINE.md` P6 and P9, the local contract, and `STACK.md` state
 which checks you run before review and who runs the full `$VERIFY_CMD` for the
 version to be merged. Run the checks that they assign to you on the clean
-committed tree before the final push. Unless the local doctrine assigns the
-full `$VERIFY_CMD` of the version to be merged to a named party other than
-you, in place of your run, run the required tests and `$VERIFY_CMD` yourself
-on that tree, and cover the version to be merged and the current integration
-base. A reviewer's own run that the doctrine requires in addition does not
-release you from this run. A general rule such as "run relevant fast checks
-during development" does not release you either. Missing or failed required
-local checks block merge.
+committed tree before the final push. By default, these are the fast check
+of `STACK.md`, the tests of the changed parts, and each required test that
+CI does not run for the changed surface. The full `$VERIFY_CMD` runs once
+for each version to be merged, by the party that the local doctrine names.
+Run it yourself only when the local doctrine or the lead assigns it to you.
+Do not repeat a valid full run. Missing or failed required local checks
+block merge.
 Record the head SHA, integration base, environment, command, result, and
 evidence location. Do not rerun valid unchanged checks without a reason.
 Retain procedures or scripts, safe inputs or reconstruction instructions, and
@@ -115,7 +114,8 @@ Use body files for multiline PR text. Return the PR URL, head SHA, integration
 base, evidence, remaining checks, and open risks to the lead. Freeze the
 reviewed version while review runs; further changes require new evidence.
 The local `DOCTRINE.md` states which fixes after review the lead checks itself
-and which need a new review round; by default, each new head needs new review.
+and which need a new review round; by default, the lead checks the fixes
+itself, except a fix of a blocking finding in a high-risk part.
 Do not grade your own material implementation. For material changes or another
 required review, the lead delegates `$codereview` to an independent
 `qa_enforcer`. For a low-risk change, the lead records why independent review

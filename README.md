@@ -38,11 +38,23 @@ conflicts outside authority. Ordinary library choices and demonstrated,
 recoverable migrations remain technical decisions.
 
 Projects stay on the latest stable toolchains, runtimes, infrastructure, and
-dependencies. Each delivery task starts with the dependency freshness and
-vulnerability checks in `STACK.md`. The lead delivers due updates in a
+dependencies. A delivery task starts with the dependency freshness and
+vulnerability checks in `STACK.md` when the last recorded run is older than
+7 days. The lead delivers due updates in a
 dedicated `chore/deps-<topic>` PR. That PR merges before the task branch
 starts. A new major version gets its own PR. Security fixes come first. See
 `DOCTRINE.md` P7.
+
+Delivery is proportionate. The setup serves small projects that must move
+fast, so time, machine resources, and review rounds are costs. Each changed
+surface has the high or the light risk class. The high class covers harm
+that is hard to reverse; `STACK.md` names its surfaces. Light-class work
+gets one review round. The full verification runs once for each merged
+version: the reviewer runs it for a change with a high-class part, and the
+lead runs it for any other change. Only a defect in behaviour, privacy, or
+data, a broken owner rule, or a failed or missing required check blocks a
+review. At a third review round, the lead stops and asks the owner. See
+`DOCTRINE.md` P1, P6, and P9.
 
 The lead records criteria before implementation. It obtains the required
 verification and independent review, checks the integrated result, and then
@@ -191,17 +203,19 @@ named checks when needed.
 Copy the PR template separately if useful.
 
 Local verification is the default; existing required CI must also pass.
-See `DOCTRINE.md` P6 and the selected host contract for the full rule. When
-independent review is required, the reviewer runs the full verification on the
-integrated head/base before PASS. This does not add review to low-impact work.
+See `DOCTRINE.md` P6 and P9 for the full rule. Name the high-class surfaces
+in `STACK.md` §0 and implement the fast check of §3. For a change with a
+high-class part, the reviewer runs the full verification once on the
+integrated head/base before PASS. For any other change, the lead runs it
+once before merge. This does not add review to low-impact work.
 Repository settings remain owner-controlled.
 
 ### Before first real adoption
 
 Run a small task in an isolated test project with actual Claude Code and Codex
 sessions before adoption in a real project. Verify role and skill
-loading, a separate reviewer context, the reviewer's own full verification,
-and merge blocking for a failed required check or pending required owner test.
+loading, a separate reviewer context, the reviewer's own full verification
+of a high-class change, and merge blocking for a failed required check or pending required owner test.
 Confirm that the reviewer leaves product files unchanged and does not merge,
 while allowing isolated scratch files and build outputs.
 

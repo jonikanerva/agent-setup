@@ -117,11 +117,13 @@ missing mandatory evidence. Check compensating evidence and expiry.
 ## Verdict and posting
 
 The local `DOCTRINE.md` states what counts as a blocking finding. When it does
-not state it, the default is: a blocking finding is a concrete defect,
-material risk, scope conflict, rule violation, or missing required evidence.
+not state it, the default is: a blocking finding is a defect in behaviour,
+privacy, or data, a broken owner rule, or a failed or missing required check.
+A false or stale statement in a document or comment, a missing test of a
+low-risk branch, and a hardening idea do not block.
 Report every other finding as a non-blocking note, in a separate section. The
 local `DOCTRINE.md` states whether the lead can check the fix of a note
-without a new review round; by default, each new head is reviewed again.
+without a new review round; by default, the lead checks that fix itself.
 Omit subjective
 preferences and unsupported alternatives. There is no required number of
 findings.

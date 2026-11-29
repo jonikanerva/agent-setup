@@ -48,8 +48,10 @@ reviewer execution is FAIL; the implementer's evidence cannot replace it.
 Existing required CI must also pass. Publish the verdict only after these checks.
 
 The local `DOCTRINE.md` states what counts as a blocking finding. When it does
-not state it, the default is a concrete defect, material risk, scope conflict,
-rule violation, or missing required evidence. Report other findings as
+not state it, the default is a defect in behaviour, privacy, or data, a
+broken owner rule, or a failed or missing required check. A false or stale
+statement in a document or comment, a missing test of a low-risk branch, and
+a hardening idea do not block. Report other findings as
 non-blocking notes in a separate section. Mutation tables, history tables,
 and a line-by-line reading are not required by default. Use them where the
 local doctrine, the risk of the change, or the lead's brief calls for them.

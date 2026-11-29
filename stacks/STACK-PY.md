@@ -15,7 +15,7 @@ authority beyond the adopted project contract.
 ## 0. Project shape
 
 - **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** assess the surfaces affected by each task against that project rationale. A risk label does not waive required checks or review.
+- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
 
 - **Shape:** Home Assistant custom integration (a `custom_components/<domain>/` package), installed via HACS, not a standalone app.
 - **Critical execution path:** the Home Assistant **asyncio event loop**. It is single-threaded and shared with the entire instance; blocking it degrades every integration and the UI. This is the direct analog of "the main actor / one display frame" (Swift) and "the per-request hot path" (TS) — the event loop is sacred and MUST NOT block.
@@ -108,6 +108,8 @@ Bootstrap the environment with `mise install` (provisions the pinned tools/runti
 | `$VERIFY_CMD` | `mise run verify` (format-check → lint/type checks → syntax gate → tests → security checks) |
 
 > Python has no build artifact, so `$BUILD_CMD` maps to a **bytecode-compile syntax gate** over the integration package. Implement the local `verify` mise task with required tests and §14 checks. Define a supported local runner or container for applicable `hassfest` and HACS validation. If a required validator cannot run locally, record the gap and obtain an owner decision before acceptance; do not silently substitute hosted CI. Existing required CI jobs must also pass. This profile does not supply the task or validators.
+
+**Fast check:** `mise run light` for development: the static checks and the tests that need no network, container, or external service. Implement it in the project. It does not replace `$VERIFY_CMD`. Name here each required test that CI does not run.
 
 **Dependency freshness check:** `uv tree --outdated` for locked dev dependencies and `mise outdated --bump` for Python, uv, Ruff, and mypy. Compare each `manifest.json → requirements` pin with its latest PyPI release and with the package versions that the targeted Home Assistant release pins. Also compare each infrastructure version in §15 with its latest stable release.
 

@@ -13,7 +13,7 @@ authority beyond the adopted project contract.
 ## 0. Project shape
 
 - **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** assess the surfaces affected by each task against that project rationale. A risk label does not waive required checks or review.
+- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
 
 - **Shape:** UI app (`apps/web`) + backend service (`apps/api`).
 - **Critical execution path:** the browser main thread / React render path on the web; the per-request hot path on the API.
@@ -65,6 +65,8 @@ authority beyond the adopted project contract.
 | `$VERIFY_CMD` | `pnpm test-all` (format-check → type/lint/security checks → build → required tests) |
 
 Implement these scripts in the adopting project; this profile does not supply `package.json`. Bootstrap with `mise install` (pinned Node/pnpm versions). The `package.json` scripts are the single source of truth. Never invoke `eslint`, `tsc`, `vitest`, or `vite` directly from commits, CI, or agent scripts.
+
+**Fast check:** `mise run light` for development: the static checks and the tests that need no network, container, or external service. Implement it in the project. It does not replace `$VERIFY_CMD`. Name here each required test that CI does not run.
 
 **Dependency freshness check:** `pnpm outdated --recursive` and `mise outdated --bump`. The first command lists newer package releases. The second command lists newer Node, pnpm, and other mise tool releases outside the current pins. Also compare each infrastructure version in §15 with its latest stable release.
 
