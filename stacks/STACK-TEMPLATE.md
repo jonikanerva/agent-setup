@@ -62,6 +62,7 @@ Name additional checks below. `DOCTRINE.md` P7 requires the dependency freshness
 
 - **Fast check:** `<one command for development: the static checks and the tests that need no network, container, or external service; it does not replace $VERIFY_CMD>`
 - **Tests that CI does not run:** `<each required test outside CI and the surface that triggers it, or none>`
+- **Local services:** `<each local service that a command needs (database, cache, container runtime); the task that starts it without a question to the user and waits until it is ready; its isolation for parallel checkouts; what the task removes; and whether an agent sandbox blocks the service, with the action for that case>`
 - **Dependency freshness check:** `<read-only command or procedure that lists newer stable releases for every pinned runtime, toolchain, infrastructure component, and dependency surface>`
 - **Vulnerability check:** `<read-only commands that match every pinned dependency, toolchain, runtime, container image, and infrastructure version against version-matched advisory databases, including known malicious package versions; name each uncovered surface>`
 

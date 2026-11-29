@@ -68,6 +68,8 @@ Implement these scripts in the adopting project; this profile does not supply `p
 
 **Fast check:** `pnpm light` for development: the static checks and the tests that need no network, container, or external service. Implement it in the project. It does not replace `$VERIFY_CMD`. Name here each required test that CI does not run.
 
+**Local services:** a task that needs a local service, for example PostgreSQL, starts the service itself and waits until it is ready (`DOCTRINE.md` P7). When the service runs in a container, the task also starts a stopped container runtime without a question to the user. Each run uses a server of its own on a free local port, so parallel worktrees share no state. When an agent sandbox blocks the container runtime, the task reports that cause and that it must run outside the sandbox.
+
 **Dependency freshness check:** `pnpm outdated --recursive` and `mise outdated --bump`. The first command lists newer package releases. The second command lists newer Node, pnpm, and other mise tool releases outside the current pins. Also compare each infrastructure version in §15 with its latest stable release.
 
 **Vulnerability check:** `pnpm audit` and `osv-scanner scan source -r .` for the lockfile and mise tools. `osv-scanner scan image <image>` for each container image. Compare each runtime and infrastructure version in §15 with its vendor security advisories. Record each surface without scanner coverage.
