@@ -196,6 +196,13 @@ Pin toolchains and resolved dependencies. Document environment setup and
 configuration validation. Make environmental differences visible. Define and
 measure resource limits where they affect fitness for purpose.
 
+A command that needs a local service starts that service itself and waits
+until the service is ready. Examples are a test database and a container
+runtime. The command removes only what it started. Parallel checkouts must
+not share the state of a test service. When the command cannot start the
+service, it fails with the cause and the exact command that corrects it.
+`STACK.md` names each local service and its start task.
+
 Keep toolchains, runtimes, infrastructure, and dependencies on their latest
 stable releases. Infrastructure is every service and platform component that
 the product uses in any environment, for example databases, caches, message

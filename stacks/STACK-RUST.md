@@ -151,10 +151,45 @@ Rust version; mise owns Node, pnpm, and auxiliary tool pins. Do not maintain
 conflicting Rust pins. Use the selected toolchain, not an incidental global one.
 
 `mise run setup` MUST provision or verify the pinned tools, install locked
-Cargo/pnpm dependencies, install required browser binaries, and explain how
-to start isolated test services. Pin nextest, cargo-deny, cargo-shear, Gitleaks,
+Cargo/pnpm dependencies, install required browser binaries, and start or
+verify the local services below. Pin nextest, cargo-deny, cargo-shear, Gitleaks,
 and SQLx CLI when selected. Verify each tool's installation method and feature
 set; pinning its package version alone does not prove reproducible tool builds.
+
+### Local services
+
+Apply `DOCTRINE.md` P7 to each task that needs PostgreSQL: `setup`, `test`,
+`verify`, and the SQLx metadata tasks. An agent must not need to know a
+start command.
+
+- **One script owns the test server.** The mise tasks call it. It has one
+  set-up for the local runtime and for CI, with the same pinned image.
+- **The script starts the container runtime.** It reads the runtime status
+  first. When the runtime is stopped, the script starts it without a
+  question to the user. With Apple `container` on macOS, the commands are
+  `container system status` and
+  `container system start --enable-kernel-install`. Without the flag, the
+  first start asks a question and an agent session stops there.
+- **The script tells a stopped runtime from a blocked one.** An agent
+  sandbox can block the service of the runtime. The status command then
+  fails with a permission error, for example `Operation not permitted`, and
+  a start command fails the same way. The script reports that the sandbox
+  blocks the runtime and that the task must run outside the sandbox. It
+  does not report a stopped service in that case.
+- **Each run gets a server of its own.** Use a new server with data in
+  memory, a free local port on `127.0.0.1`, and a label with the owner
+  process. Parallel runs from several worktrees then share no state. The
+  reviewer's run in an isolated checkout needs this.
+- **The script removes only its own servers.** It removes the server when
+  the command ends, and the servers whose owner process is gone. Every
+  delete checks the label. Limit the number of servers that run at the same
+  time.
+- **Secrets stay off the command line.** Use a random password for each
+  run. Pass it through the environment or standard input. Print no URL.
+
+Test the clean-up rules with stub programs in the fast check. Record what
+the local server cannot show about the production database, and name the
+check that covers each gap.
 
 ---
 
