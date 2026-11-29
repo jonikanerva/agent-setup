@@ -16,7 +16,7 @@ control, spending, and the release path with its gates. `STACK.md` §0 names
 the high-class surfaces of the project. Every other surface has the light
 class. The changed surface sets the class, not the file type. In a mixed
 change, only the affected part has the high class. Light-class work uses the
-simplest solution that works and one review round. The next release corrects
+simplest solution that works and at most one review round. The next release corrects
 a wrong light-class result.
 
 MUST and MUST NOT define requirements. SHOULD defines a default that needs a

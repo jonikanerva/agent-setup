@@ -117,7 +117,8 @@ base, evidence, remaining checks, and open risks to the lead. Freeze the
 reviewed version while review runs; further changes require new evidence.
 The local `DOCTRINE.md` states which fixes after review the lead checks itself
 and which need a new review round; by default, the lead checks the fixes
-itself, except a fix of a blocking finding in a high-risk part.
+itself, except a fix of a defect in behaviour, privacy, or data, or of a
+blocking finding in a high-class part.
 Do not grade your own material implementation. For material changes or another
 required review, the lead invokes `/codereview`, which starts the independent
 `qa-enforcer`. For a low-risk change, the lead records why independent review

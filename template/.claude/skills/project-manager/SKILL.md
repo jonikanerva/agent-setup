@@ -105,8 +105,9 @@ missing review and keep acceptance pending.
 Send blocking findings and non-blocking notes to the implementer. The local
 `DOCTRINE.md` states which fixes need a new review round and which fixes the
 lead checks itself. By default, the lead has findings fixed and checks the
-delta itself; only a fix of a blocking finding in a high-risk part gets a
-new review, limited to the changed part.
+delta itself. A new review round is only for a fix of a defect in behaviour,
+privacy, or data, or of a blocking finding in a high-class part. It covers
+the changed part.
 The local `DOCTRINE.md` also states how many review rounds are allowed before
 the lead stops and asks the owner. By default, the lead stops before a third
 round. Repeated failure needs diagnosis or a different approach, not more
@@ -124,7 +125,7 @@ Before accepting, confirm:
 - The full `$VERIFY_CMD` ran locally once for the version to be merged and
   current integration base, by the party that the local `DOCTRINE.md` P6
   and P9 name. When they name no party, the reviewer ran it for a change
-  with a high-risk part, and the lead runs it for any other change. When
+  with a high-class part, and the lead runs it for any other change. When
   that party is the lead, run it yourself before merge. Do not repeat a
   valid full run.
   Failed or missing mandatory local results block merge. Existing required
@@ -151,7 +152,7 @@ applies, merge the accepted PR with a merge commit. Never push to `main`,
 bypass protections, or use an administrative override. If the base or head
 changes, revalidate the affected integration and, where the local
 `DOCTRINE.md` requires it, the review before merging. By default, a new
-review is required only for a changed high-risk part.
+review is required only where the fix rule above requires a new round.
 
 Follow the release procedure in `STACK.md`. A merge-triggered deployment is a
 release. Verify its version, status, and required post-release checks. Follow
