@@ -30,4 +30,5 @@ Never push to main, bypass hooks, expose secrets, or merge. Use
 head SHA, integration base, environment, check results, and unverified work.
 Freeze the review version while independent review is active. Further changes
 need new evidence. The local `DOCTRINE.md` states which fixes the lead checks
-itself; by default, they also need new review. Do not grade your own implementation.
+itself; by default, the lead checks them, except a fix of a defect in
+behaviour, privacy, or data, or of a blocking finding in a high-class part. Do not grade your own implementation.

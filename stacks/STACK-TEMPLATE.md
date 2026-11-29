@@ -10,7 +10,7 @@
 ## 0. Project shape
 
 - **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** assess the surfaces affected by each task against that project rationale. A risk label does not waive required checks or review.
+- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
 
 - **Shape:** `<UI app | backend service | CLI | library | …>`
 - **Critical execution path:** `<the surface that must never block — UI thread / event loop / request hot path>`
@@ -60,6 +60,8 @@ All five variables MUST be defined — every skill and agent dereferences them. 
 
 Name additional checks below. `DOCTRINE.md` P7 requires the dependency freshness and vulnerability checks.
 
+- **Fast check:** `<one command for development: the static checks and the tests that need no network, container, or external service; it does not replace $VERIFY_CMD>`
+- **Tests that CI does not run:** `<each required test outside CI and the surface that triggers it, or none>`
 - **Dependency freshness check:** `<read-only command or procedure that lists newer stable releases for every pinned runtime, toolchain, infrastructure component, and dependency surface>`
 - **Vulnerability check:** `<read-only commands that match every pinned dependency, toolchain, runtime, container image, and infrastructure version against version-matched advisory databases, including known malicious package versions; name each uncovered surface>`
 

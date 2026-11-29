@@ -42,6 +42,12 @@ review. Evaluate the relevant VISION decision filter. Resolve material
 uncertainty before committing to a solution. Do not silently drop agreed
 functionality. A clear delivery request does not need a second plan approval.
 
+State the risk class of each changed surface and the expected size of the
+slice: the files that it touches and the review rounds. The local
+`DOCTRINE.md` states the classes and when a slice that grows stops for an
+owner decision. Time, machine resources, and review rounds are costs. Prefer
+the solution that is cheaper to build and verify.
+
 Trace derived criteria to the original task and source evidence. For provisional
 work, prefer interpretations that add the fewest unsupported product rules and
 state their user-visible effects.
@@ -98,11 +104,14 @@ missing review and keep acceptance pending.
 
 Send blocking findings and non-blocking notes to the implementer. The local
 `DOCTRINE.md` states which fixes need a new review round and which fixes the
-lead checks itself. By default, obtain evidence and review for each new head.
+lead checks itself. By default, the lead has findings fixed and checks the
+delta itself. A new review round is only for a fix of a defect in behaviour,
+privacy, or data, or of a blocking finding in a high-class part. It covers
+the changed part.
 The local `DOCTRINE.md` also states how many review rounds are allowed before
-the lead stops and asks the owner. By default, there is no fixed number, and
-repeated failure needs diagnosis or a different approach, not endless retries
-or weaker checks. The lead resolves exceptions
+the lead stops and asks the owner. By default, the lead stops before a third
+round. Repeated failure needs diagnosis or a different approach, not more
+rounds or weaker checks. The lead resolves exceptions
 under `DOCTRINE.md → Exceptions` with independent approval; ask the owner when
 authority or material risk requires it.
 
@@ -113,17 +122,18 @@ Before accepting, confirm:
   check itself, and the lead checked them.
 - Every required local, CI, integration, security, and applicable owner-only
   result is present and passing, or covered by an approved exception.
-- Required tests and `$VERIFY_CMD` ran locally for the version to be merged
-  and current integration base, by the party that the local `DOCTRINE.md` P6
-  and P9 name for that run in place of the implementer. When they name no
-  such party, the implementer ran them, in addition to any reviewer run that
-  P9 requires. When that party is the lead, run them yourself before merge.
+- The full `$VERIFY_CMD` ran locally once for the version to be merged and
+  current integration base, by the party that the local `DOCTRINE.md` P6
+  and P9 name. When they name no party, the reviewer ran it for a change
+  with a high-class part, and the lead runs it for any other change. When
+  that party is the lead, run it yourself before merge. Do not repeat a
+  valid full run.
   Failed or missing mandatory local results block merge. Existing required
   CI must also pass, per the local contract.
 - When the head or the integration base changed after the full run, the
   party that ran it ran the affected checks again, as the local
-  `DOCTRINE.md` states. By default, a changed head or base needs new
-  evidence and review.
+  `DOCTRINE.md` states. By default, that party runs only the affected
+  checks again.
 - When the local `DOCTRINE.md` P9 requires the reviewer's own run, the
   reviewer ran the full verification and required tests on the integrated
   head/base in an isolated checkout.
@@ -141,8 +151,8 @@ merge, return a ready PR and stop. When no escalation or task restriction
 applies, merge the accepted PR with a merge commit. Never push to `main`,
 bypass protections, or use an administrative override. If the base or head
 changes, revalidate the affected integration and, where the local
-`DOCTRINE.md` requires it, the review before merging. By default, the review
-is required.
+`DOCTRINE.md` requires it, the review before merging. By default, a new
+review is required only where the fix rule above requires a new round.
 
 Follow the release procedure in `STACK.md`. A merge-triggered deployment is a
 release. Verify its version, status, and required post-release checks. Follow

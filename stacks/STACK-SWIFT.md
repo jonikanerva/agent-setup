@@ -13,7 +13,7 @@ authority beyond the adopted project contract.
 ## 0. Project shape
 
 - **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** assess the surfaces affected by each task against that project rationale. A risk label does not waive required checks or review.
+- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
 
 - **Shape:** native iOS and/or macOS UI app. Declare the supported targets; remove inapplicable platform examples.
 - **Critical execution path:** the main actor / UI thread (one display frame).
@@ -67,6 +67,8 @@ authority beyond the adopted project contract.
 | `$VERIFY_CMD` | `make test-all` (format-check → lint/build → required unit/UI tests → security checks) |
 
 Implement these targets in the adopting project's `Makefile`; this profile does not supply one. Set schemes and destinations for all supported targets. `$VERIFY_CMD` runs all applicable §14 checks. Run required tests and verification locally. Existing required CI must also pass. Record hardware gaps; missing required local evidence blocks merge. Invoke the build tools through these targets.
+
+**Fast check:** `make light` for development: the static checks and the tests that need no network, container, or external service. Implement it in the project. It does not replace `$VERIFY_CMD`. Name here each required test that CI does not run.
 
 **Dependency freshness check:** `swift package update --dry-run` for a Swift package. For packages that the Xcode project manages, compare each `Package.resolved` pin with the latest upstream release. Compare the pinned Xcode release and SDKs with the latest stable Xcode release. Also compare each infrastructure version in §15 with its latest stable release.
 

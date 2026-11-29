@@ -20,7 +20,7 @@ It does not grant authority beyond the adopted project contract.
 ## 0. Project shape
 
 - **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, uncertainty, and recovery limits.
-- **Change risk:** assess each changed surface against that rationale. A risk label does not waive required evidence or review.
+- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
 - **Shape:** one Rust service and one browser SPA in a monorepo, served from one origin.
 - **Critical execution paths:** server request decode, domain conversion, use case, and response; browser route, query/client boundary, view model, and render. Blocking work must not stall async I/O or the browser main thread.
 - **Applicable UI states:** initial loading, success, empty, stale usable data with refresh failure, unavailable data, offline, denied access, and product-specific states.
@@ -302,6 +302,8 @@ Cargo-shear SHOULD check unused Rust dependencies. Quick tasks MAY exist but
 do not replace full verification. A missing required browser, database, or
 scanner is a gap, not a pass. Validate test connection configuration and
 isolation before creating, migrating, or dropping any database.
+
+**Fast check:** `mise run light` for development: the static checks and the tests that need no network, container, or external service. Implement it in the project. It does not replace `$VERIFY_CMD`. Name here each required test that CI does not run.
 
 **Dependency freshness check:** `cargo update --dry-run --verbose`, `pnpm outdated --recursive`, and `mise outdated --bump`. `cargo update` stays within SemVer-compatible versions, so also compare each direct crate requirement with its latest crates.io release. Compare `rust-toolchain.toml` with the latest stable Rust release. Compare each infrastructure version in §15, for example the database server, the container base image, and the source builder, with its latest stable release.
 

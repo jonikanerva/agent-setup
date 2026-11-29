@@ -15,7 +15,7 @@ authority beyond the adopted project contract.
 ## 0. Project shape
 
 - **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** assess the surfaces affected by each task against that project rationale. A risk label does not waive required checks or review.
+- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
 
 - **Shape:** backend service (`apps/server`, `@effect/platform` HttpApi) + browser SPA (`apps/web`, React + Vite), sharing one contract package.
 - **Critical execution path:** server — request decode → scope narrowing → use case → typed response or typed error; web — route match → query/client cache → typed view model → React render.
@@ -219,6 +219,8 @@ locally before merge, including the required §14 tests and checks. Missing
 local results block merge. Existing required CI checks must also pass; a
 hosted pipeline is not otherwise required. Record any hardware or external
 evidence gap. This profile does not supply those scripts.
+
+**Fast check:** `pnpm light` for development: the static checks and the tests that need no network, container, or external service. Implement it in the project. It does not replace `$VERIFY_CMD`. Name here each required test that CI does not run.
 
 **Dependency freshness check:** `pnpm outdated --recursive` and `mise outdated --bump`. The first command lists newer package releases. The second command lists newer Node, pnpm, and other mise tool releases outside the current pins. Also compare each infrastructure version in §15 with its latest stable release.
 
