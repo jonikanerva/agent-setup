@@ -134,9 +134,12 @@ The command links:
 
 A shared skill is user-only. One file serves both hosts, so its instructions
 must be host-neutral. Its metadata contains only `name` and `description`.
-The `plan-together` skill lets a running Claude Code session and a running
-Codex session agree on one plan. The two sessions exchange files in a shared
-local directory.
+The `plan-together` skill runs a multi-model planning panel in T3 Code. The
+orchestrator starts Codex, Grok, and Claude planners as delegated tasks. Each
+planner writes an independent plan. The planners then debate in file-based
+rounds until they agree. The orchestrator presents one consensus plan and the
+decisions that the owner must make. The skill needs the T3 Code
+orchestration tools.
 
 The linker replaces only symlinks. It preserves real files and directories.
 It does not install user settings or project contracts. The optional
