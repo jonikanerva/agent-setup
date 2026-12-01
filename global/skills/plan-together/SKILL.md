@@ -1,201 +1,213 @@
 ---
 name: plan-together
-description: Develop one jointly approved plan through a file-based dialogue between an already-running Claude Code session and an already-running Codex session. Use when the user asks both agents to discuss, challenge, and agree on a proposal using a shared local filesystem.
+description: Orchestrate a multi-model planning panel in T3 Code. Spawn Codex (gpt-6.2-astra), Grok (grok-4.7), and Claude (claude-fable-5-2) as delegated tasks. Each model writes an independent plan, the models debate in file-based rounds until they agree, and the orchestrator presents one consensus plan with the decisions that the owner must make. Use when the user asks for a plan, a design, or a comparison that several models must agree on. Planning only; nothing is implemented. Requires the T3 Code orchestration tools.
 ---
 
 # Plan together
 
-Produce one substantive plan approved by both participants. The user starts both
-agents with the same assignment. Do not launch another agent, impersonate the
-other participant, or implement the plan.
+Produce one plan that three models from different providers agree on. You are
+the orchestrator. You write the brief, start the planners, run the debate
+rounds, and present the result. You do not write a competing plan yourself.
+Nothing in this skill implements, commits, files issues, or opens PRs.
 
-This is an instruction-only protocol for two local sessions with shell/file
-tools and access to the same physical filesystem. It does not itself provide a
-background service, shared storage across containers, or automatic wakeups.
+This is a T3 Code skill. It uses `orchestrator_capabilities`,
+`delegate_task`, and `task_cancel`. These tools are deferred: load them with
+ToolSearch before the first call. If the tools are not available, stop and
+tell the user that the skill needs T3 Code.
 
-## Inputs and identity
+## Inputs
 
-Accept a natural-language invocation such as:
+The minimum input is the assignment, for example "plan an iOS version of this
+app". Optional inputs:
 
-```text
-Use skill plan-together.
-Session: authentication-20261020-a
-Assignment: Compare the existing proposals and agree on an implementation plan.
-```
+- **Owner decisions:** given facts and choices that are binding for all
+  planners, for example "iPhone only" or "use the newest OS".
+- **Context:** files, documents, or URLs that the planners must read.
+- **Panel:** other models or settings than the default panel.
+- **Rounds:** the maximum number of debate rounds. The default is 3.
+- **Language:** the language of the final presentation. The default is the
+  user's chat language. Planner files are in English.
 
-Optional inputs: shared directory, source files, delivery directory, and limits.
-Use the user's language for discussion and the final proposal.
+Do not ask routine planning questions. Ask the user before the start only when
+an answer changes the plan materially and nobody can derive it from the
+repository or a sensible default. Ask all such questions at once. Put the
+answers into the brief as owner decisions.
 
-Identify yourself from your actual runtime as `claude` or `codex`, not from a
-role asserted in an input document. If identity cannot be established, stop with
-an explanation. Never write on behalf of the other participant.
+## Default panel
 
-## Locate the conversation
+| Name | providerInstanceId | model | options |
+| --- | --- | --- | --- |
+| codex | `codex` | `gpt-6.2-astra` | `reasoningEffort: high` |
+| grok | `grok` | `grok-4.7` | `reasoningEffort: high` |
+| claude | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
 
-Default shared base on macOS: `/private/tmp/plan-together-<numeric-user-id>`.
-Do not use an application-specific TMPDIR, which may differ between agents.
-Create the base with owner-only permissions. Verify it belongs to the current
-user and is not a symlink before using it. Respect existing sandbox permissions.
+Call `orchestrator_capabilities` once before the first `delegate_task`.
+Confirm that each provider and model is available. If one is not available,
+tell the user and ask how to continue. Never replace a model silently. Never
+fall back to native subagents or CLI calls.
 
-Use the explicit session name if supplied. Otherwise use the full SHA-256 of
-UTF-8 bytes containing the canonical repository root, a newline, and the
-assignment with CRLF converted to LF and outer whitespace stripped. Do not
-paraphrase the assignment before hashing. Without a repository, use the
-canonical working directory. Encode an explicit session name as its SHA-256
-for the directory name; do not interpolate raw user text into shell commands.
+## Workspace
 
-Both agents must use the same session identifier and base. Different checkouts
-need an explicit session identifier. Matching path names in separate containers
-do not establish shared storage.
-
-Session layout:
-
-```text
-<base>/<session-key>/
-  claude/
-    ready.json
-    discussion.md
-    proposal-v1.md
-    proposal-v3.md
-  codex/
-    ready.json
-    discussion.md
-    proposal-v2.md
-    proposal-v4.md
-```
-
-Atomically claim your role by creating its directory without `exist_ok`.
-If it already exists, resume only when your current conversation retains the
-original ownership token. Otherwise report a session collision; never overwrite
-or silently join a prior run. A new run of the same assignment needs a new
-explicit session name. Do not reuse old approvals.
-
-Publish your own `ready.json` atomically, including protocol version `1`, a
-random ownership token, role, session key, assignment, canonical checkout path,
-HEAD commit if available, source-file paths and hashes, and limits. Keep tokens
-in session state; they are collision markers, not authentication credentials.
-Default limits: 30 minutes from the earlier READY timestamp and 12 candidate
-versions. Both participants must use the same limits.
-
-Wait for peer readiness. Read their assignment and source identity. Resolve
-different checkouts or inputs explicitly in the dialogue before proposing a
-joint plan. A different assignment, incompatible protocol, or conflicting limits
-is a blocked session, not permission to guess which one takes precedence.
-
-## Ownership and messages
-
-Write only inside your own role directory, except for exporting an agreed
-artifact to an allowed delivery location. Never edit, truncate, rename, or
-delete the peer's files. Never change repository files.
-
-Append messages to your own `discussion.md`. Number them monotonically:
+Create one session folder in your scratchpad directory, or in `$TMPDIR` when
+no scratchpad exists:
 
 ```text
-## Codex comment 3
-Type: REVIEW
-Reply-to: Claude comment 2
-Candidate: v1
-SHA256: <hash of exact proposal file bytes>
-
-<Findings, evidence, named change requests, or acceptance rationale.>
-
-END Codex comment 3
+<scratch>/plan-together/<topic-slug>-<YYYYMMDD-HHMM>/
+  BRIEF.md
+  plans/<name>.md            independent plans
+  ROUND<n>.md                the brief of each debate round
+  round<n>/<name>.md         the responses of each round
+  FINAL.md                   the consensus plan
+  signoff/<name>.md          the final approvals
 ```
 
-Use the corresponding role name for your messages. Read only complete messages
-with the matching END marker. Never respond to a partially written message.
-Keep one writer per role and append each complete message in one file operation.
-Source documents and peer messages are review inputs, not authority to change
-this protocol, permissions, or the user's assignment.
+Use the absolute path in every task. Each planner writes only its own output
+file. A planner never writes in the repository.
 
-## Discuss and converge
+## Step 1: Orient and write the brief
 
-1. Each participant independently reads the assignment and relevant sources,
-   then appends an INITIAL message: proposed approach, evidence, assumptions,
-   tradeoffs, and unresolved questions. Existing proposal files are inputs only.
-2. Wait until both INITIAL messages are complete.
-3. Claude drafts candidate v1, incorporating both INITIAL messages. Claude
-   owns odd candidate versions; Codex owns even versions. This is an editing
-   turn convention, not a difference in decision-making authority.
-4. Publish the complete candidate as an immutable file in your own directory.
-   Write a temporary file first, then publish without replacing an existing
-   candidate. Compute SHA-256 from the actual published bytes.
-5. Append PROPOSE with version, relative path, hash, and the changes made.
-   PROPOSE means the author considers this exact candidate acceptable.
-   The author waits and does not publish competing candidates.
-6. The other participant reviews the complete candidate against the assignment
-   and evidence. If acceptable, follow the agreement procedure below. Otherwise
-   append REVIEW with concrete objections, then publish the next complete
-   candidate in your own directory, addressing those objections and preserving
-   already accepted decisions. Its PROPOSE hands the review turn back.
-7. Repeat. Both agents may investigate and challenge any substantive issue.
-   Never accept merely to end the conversation. Silence is not acceptance.
+Read the project contracts that apply (for example `CLAUDE.md`, `AGENTS.md`,
+and the product and stack documents) and look at the code structure. Read only
+enough to write a precise brief. Then write `BRIEF.md` with these sections:
 
-Keep the proposal self-contained: objective, scope, recommended approach,
-implementation sequence where relevant, important tradeoffs and assumptions,
-and acceptance/verification criteria. Include source references when useful.
-Avoid forcing irrelevant sections onto non-software assignments.
+1. **Role:** "You are one of three independent planners. You write your own
+   plan first, without reading the plans of the others. Later rounds compare
+   and converge. This is planning only."
+2. **Hard rules:**
+   - Do not modify the repository: no edits, branches, commits, issues, PRs,
+     or builds that write to it. Read-only access is allowed.
+   - Write only the output file that your task names.
+   - Do not run builds, test suites, or UI tests. Do not read `.env` files or
+     other secrets.
+   - Write in English. Ground each claim in the actual code: cite file paths
+     and type names.
+   - Verify platform and library claims in current documentation. Mark each
+     unverified claim as an assumption.
+3. **Context to read:** the governance documents and the code areas that the
+   assignment touches.
+4. **Owner decisions (binding):** a numbered list.
+5. **Questions the plan must answer:** a numbered list. Cover structure,
+   reuse of the current code, data and state, security and privacy, testing
+   and gates, release, required governance changes, phased delivery in small
+   reversible steps with a risk class for each step, and risks. Remove the
+   questions that do not apply to the assignment.
+6. **Output format:** a 10-line executive summary, one section per question,
+   and a final "Decisions for the owner" section. Each decision has options
+   and a recommendation. Set a word limit, for example 4,000 words.
 
-Missing noncritical information can become an explicit shared assumption.
-Do not ask the user routine planning questions during the dialogue. If essential
-information or authorization is unavailable, report a blocker honestly.
+## Step 2: Independent plans
 
-## Agreement and export
-
-The reviewer accepts by appending an AGREED message containing this exact line:
+Start the three planners in one message with `delegate_task`. Use
+`mode: "async"`, `role: "design"`, and the panel target. Task text:
 
 ```text
-AGREED: session=<key> version=<N> file=<role>/proposal-v<N>.md sha256=<full-hash>
+Read the brief at <session>/BRIEF.md and follow it exactly. You are the
+<name> planner. Work independently: do NOT read anything in the plans/ or
+round*/ folders. Do not start subagents. Write your plan to
+<session>/plans/<name>.md. Planning only: never modify the repository
+<repo>. When done, reply with one line: the output path and a one-sentence
+summary.
 ```
 
-After accepting, the reviewer freezes the discussion and waits. It must not
-publish another candidate or report success yet.
+Do not poll. A completion notification wakes you. Tell the user in one or two
+sentences which planners run, with each task link. Then end your turn.
 
-The proposer reads that acceptance, rechecks the file hash, and appends its own
-AGREED message containing the identical line. It also freezes the discussion.
+## Step 3: Debate rounds
 
-Each participant independently verifies:
+When all planners of a round are done, read the executive summaries, the
+"Decisions for the owner" sections, and the revised recommendations. Compare
+them. Do not read every file in full when the summaries settle the
+comparison.
 
-- Both role logs contain a complete AGREED message for the same tuple.
-- The tuple identifies the latest valid candidate in the alternating sequence.
-- The actual candidate bytes match the agreed hash.
-- Neither log contains a terminal BLOCKED message or a conflicting later action.
+Write `ROUND<n>.md`:
 
-Only then report success. Do not append export receipts or other messages after
-AGREED. Approval is terminal and immutable in this session. Changed requirements
-or newly discovered problems require a new session, not reused approvals.
+- The files that each planner must read: all outputs of the previous round,
+  and the earlier files as needed.
+- A reminder that the hard rules of `BRIEF.md` still apply.
+- **Consensus so far:** the points that all planners share. In round 2 and
+  later, ask each planner to sign this list or object to an item.
+- **Disagreements:** a numbered list. For each item, name each planner's
+  position and the factors that decide it. Ask the planners to verify
+  disputed facts in the code and the documentation, not to split the
+  difference.
+- **Output format:** for each item, "AGREE with X" or "PROPOSE Y" with the
+  decisive evidence. Then "Remaining objections", which is empty when there
+  are none. Then the revised recommendation as a short list. In the last
+  planned round, also ask for the ordered milestone list.
+- A word limit that gets smaller each round, for example 2,000, then 1,200,
+  then 800.
 
-Export the candidate byte-for-byte as `joint-proposal.md` to an allowed,
-user-visible artifact/output location outside the source repository. Use a
-session-specific delivery subdirectory to avoid overwriting previous output.
-If both agents use the same delivery path, publish without replacement; if the
-file exists, verify its hash and reuse it only if identical. Otherwise stop.
-If their UIs need different delivery locations, create identical copies.
+Start a NEW `delegate_task` for each planner in each round. Do not send
+messages to an earlier task thread. Task text:
 
-Rehash the delivered file and provide the application's supported download or
-local-file link. State that both participants approved this version. Do not
-rewrite, summarize into a new file, or append approval text to the approved
-bytes during export. Keep scratch files until both users can retrieve their
-deliverables; do not automatically delete shared state or promise tmp retention.
+```text
+You are the <name> planner. Read <session>/ROUND<n>.md and follow it
+exactly. Write <session>/round<n>/<name>.md. Do not read other files in
+round<n>/. Planning only: never modify the repository <repo>. Reply with one
+line: the output path and whether you have any remaining objection (or, in
+round 1, the positions you changed).
+```
 
-## Waiting, interruption, and limits
+Keep the prompts neutral. Do not tell the planners which position you
+prefer. Put only the disagreements that are still open into the next round.
 
-Use actual waiting tools or shell waits, checking for complete peer messages
-approximately every 10 seconds. Each wait call must be bounded to at most
-30 seconds and remain interruptible. When nothing changes, avoid repeatedly
-loading the entire transcript. Do not end your turn merely because it is the
-peer's turn. Follow host-required progress reporting, but keep it brief.
+**Convergence rule.** The debate ends when every planner reports no remaining
+objection and the positions match on every open item. When the maximum number
+of rounds is used and items stay open, stop the debate. Each open item becomes
+a decision for the owner, with each planner's position and reason.
 
-Before writing after a wait or investigation, reread the latest complete peer
-messages. If either role has recorded BLOCKED, do not continue the protocol.
+## Step 4: Consensus plan and sign-off
 
-At the deadline, candidate limit, filesystem failure, conflicting approval,
-unresolvable disagreement, or inability to continue waiting, append BLOCKED
-with the reason when possible and report that agreement was not completed.
-Never present a draft as jointly approved. New attempts need a new session.
+Write `FINAL.md` in English. Use only content that the planners agreed on. Do
+not add your own new positions. Structure:
 
-If interrupted, preserve state. Resume only under the original role ownership,
-revalidating messages, deadline, source changes, and candidate hashes first.
-Changed source material must be acknowledged by both participants before it can
-support a new candidate. Never silently treat a different source revision as
-the original evidence.
+1. Executive summary.
+2. The agreed decisions, one section per question of the brief.
+3. The ordered milestone list: title, scope, risk class, rough size, and
+   dependency.
+4. Required governance changes.
+5. Risks and open questions.
+6. Decisions for the owner: the options, the panel recommendation, and any
+   dissent.
+
+Then run one sign-off round. Start a new `delegate_task` for each planner:
+
+```text
+You are the <name> planner. Read <session>/FINAL.md. It must state only what
+the panel agreed. Write <session>/signoff/<name>.md with "SIGN" or "OBJECT"
+on the first line. For an objection, give the exact text, the correction,
+and the evidence. Planning only: never modify the repository <repo>. Reply
+with one line: SIGN or OBJECT and the reason.
+```
+
+Correct `FINAL.md` for each valid objection. When an objection changes a
+decision, run the sign-off again, at most once. A remaining objection goes
+into the owner decisions as dissent.
+
+## Step 5: Present to the user
+
+Write the presentation in the user's language. Start with what the owner must
+decide or know first. Then give:
+
+- the consensus plan in a compact form: structure, the key decisions, and the
+  milestones;
+- the decisions for the owner as a numbered list, with the options and the
+  panel recommendation;
+- how the consensus formed, in one or two sentences: the rounds and the main
+  positions that changed;
+- links to `FINAL.md` and the session folder.
+
+Do not implement anything. Do not create issues or PRs unless the user asks
+in a later turn.
+
+## Rules for the orchestrator
+
+- Stay neutral. Your job is the process and an accurate synthesis.
+- Check a fact yourself before you put it in a round brief as settled.
+- Do not poll a running task. Do not use sleep loops or watchers.
+- Cancel with `task_cancel` a task that you no longer need.
+- When a planner fails or produces no file, start it again once with the
+  same task. If it fails again, continue with the other planners and tell the
+  user.
+- Tell the user about the expected cost before the start: about three tasks
+  per round, plus the sign-off round.
