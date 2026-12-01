@@ -158,16 +158,23 @@ a decision for the owner, with each planner's position and reason.
 
 ## Step 4: Consensus plan and sign-off
 
-Write `FINAL.md` in English. Use only content that the planners agreed on. Do
-not add your own new positions. Structure:
+Write `FINAL.md` in English. Do not add your own new positions. "No remaining
+objection" in a round does not mean that all details of each planner's
+proposal are agreed. Before you call an item agreed, check that all three
+planners state it, or that each one accepts it explicitly. Put each other item
+into "open items" with each planner's position. A detail that only one planner
+proposed and nobody discussed is open, not agreed. Structure:
 
 1. Executive summary.
 2. The agreed decisions, one section per question of the brief.
-3. The ordered milestone list: title, scope, risk class, rough size, and
-   dependency.
+3. The agreed delivery checkpoints, and the milestone list: title, scope,
+   risk class, rough size, and dependency. Label the milestone cuts as a
+   proposal unless all planners gave the same list.
 4. Required governance changes.
-5. Risks and open questions.
-6. Decisions for the owner: the options, the panel recommendation, and any
+5. Risks.
+6. Open items, with the attributed position of each planner and the step
+   that decides each item.
+7. Decisions for the owner: the options, the panel recommendation, and any
    dissent.
 
 Then run one sign-off round. Start a new `delegate_task` for each planner:
