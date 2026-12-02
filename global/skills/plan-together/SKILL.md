@@ -79,10 +79,13 @@ enough to write a precise brief. Then write `BRIEF.md` with these sections:
    - Write only the output file that your task names.
    - Do not run builds, test suites, or UI tests. Do not read `.env` files or
      other secrets.
-   - Write in English. Ground each claim in the actual code: cite file paths
-     and type names.
-   - Verify platform and library claims in current documentation. Mark each
-     unverified claim as an assumption.
+   - Write in English. Use short sentences, one claim per sentence, and
+     active voice. Do not add filler or repeat the brief. Use the terms and
+     the numbers of the brief.
+   - Ground each claim in the sources. For code, cite file paths and type
+     names. For other topics, cite the document or URL.
+   - Verify external facts in current sources. Mark each unverified claim
+     as an assumption.
 3. **Context to read:** the governance documents and the code areas that the
    assignment touches.
 4. **Owner decisions (binding):** a numbered list.
@@ -94,6 +97,8 @@ enough to write a precise brief. Then write `BRIEF.md` with these sections:
 6. **Output format:** a 10-line executive summary, one section per question,
    and a final "Decisions for the owner" section. Each decision has options
    and a recommendation. Set a word limit, for example 4,000 words.
+   When the limit is tight, keep the decisions and the evidence, and cut
+   the background.
 
 ## Step 2: Independent plans
 
@@ -128,8 +133,7 @@ Write `ROUND<n>.md`:
   later, ask each planner to sign this list or object to an item.
 - **Disagreements:** a numbered list. For each item, name each planner's
   position and the factors that decide it. Ask the planners to verify
-  disputed facts in the code and the documentation, not to split the
-  difference.
+  disputed facts in the sources, not to split the difference.
 - **Output format:** for each item, "AGREE with X" or "PROPOSE Y" with the
   decisive evidence. Then "Remaining objections", which is empty when there
   are none. Then the revised recommendation as a short list. In the last
