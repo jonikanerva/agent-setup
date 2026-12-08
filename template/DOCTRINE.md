@@ -271,9 +271,12 @@ vulnerability results, and applicable release and recovery results.
 
 Use short sentences, active voice, and consistent domain terms. Follow
 ASD-STE100 writing principles for English prose; technical vocabulary remains
-the domain's vocabulary. Comments explain non-obvious reasons, constraints,
-or behaviour that the code cannot communicate. Keep relevant explanations
-near the code.
+the domain's vocabulary. Comments explain a constraint or a non-obvious
+reason that the code cannot communicate. Keep relevant explanations near the
+code. A comment never justifies a deviation from a rule. A deviation needs
+the narrow inline reason that the rule or tool requires, and an exception
+under the Exceptions section (`STACK.md` §13 when it outlasts the PR). A
+comment alone does not waive a rule.
 
 Documents other than ADRs, and code comments, state the current state and,
 where it is not obvious, its reason. They do not state how the state came
