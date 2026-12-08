@@ -167,7 +167,9 @@ and exceptions. Do not hand it the implementer's desired verdict. Do not review
 your own material change. If no independent context is available, report the
 missing review and keep acceptance pending.
 
-Send blocking findings and non-blocking notes to the implementer. The local
+Send blocking findings and non-blocking notes to the implementer, except a
+line that the local `DOCTRINE.md` lets the review record as an accepted edge
+case. Keep that line in the review and skip its fix. The local
 `DOCTRINE.md` states which fixes need a new review round and which fixes the
 lead checks itself. By default, the lead has findings fixed and checks the
 delta itself. A new review round is only for a fix of a defect in behaviour,

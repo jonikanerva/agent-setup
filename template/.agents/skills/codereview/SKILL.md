@@ -128,7 +128,11 @@ low-risk branch, and a hardening idea do not block.
 Report every other finding as a non-blocking note, in a separate section. The
 local `DOCTRINE.md` states whether the lead can check the fix of a note
 without a new review round; by default, the lead checks that fix itself.
-Omit subjective
+The local `DOCTRINE.md` P9 states when a finding is an accepted edge case.
+In a light-class part, do not search for failures outside the ordinary path.
+Record each accepted edge case that you find as one line in a section
+"Accepted edge cases": the condition and the result. Do not request a fix or
+a test for it. Omit subjective
 preferences and unsupported alternatives. There is no required number of
 findings.
 

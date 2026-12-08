@@ -58,7 +58,9 @@ version: the reviewer runs it for a change with a high-class part, and the
 lead runs it for any other change. A project can name a required CI run as
 this full run in `STACK.md`; the reviewer then confirms the CI result. Only a defect in behaviour, privacy, or
 data, a broken owner rule, or a failed or missing required check blocks a
-review. At a third review round, the lead stops and asks the owner. See
+review. A failure in a light-class part outside the ordinary path is an
+accepted edge case: the review records it in one line, and nobody fixes it.
+At a third review round, the lead stops and asks the owner. See
 `DOCTRINE.md` P1, P6, and P9.
 
 The lead records criteria before implementation. It obtains the required

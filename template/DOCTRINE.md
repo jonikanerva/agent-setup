@@ -103,8 +103,9 @@ Declare responsibilities, interfaces, and permitted dependency directions.
 Use ecosystem conventions. Enforce important boundaries mechanically where
 possible. A fixed layer count or framework-free domain is not universal.
 
-Every abstraction must serve a current need. Share knowledge when this reduces
-overall complexity. Similar-looking code alone does not justify abstraction.
+Every abstraction must serve a current need. Add no handling, branch,
+abstraction, retry, or test whose only purpose is an accepted edge case
+(P9). Share knowledge when this reduces overall complexity. Similar-looking code alone does not justify abstraction.
 
 Refactor an unsuitable structure before building further work on it. A small
 diff is not a reason to preserve a wrong model. Broader corrections need a
@@ -176,7 +177,9 @@ instead of making owner testing routine.
 Trace expected outcomes to original requirements, independent source evidence,
 or explicitly labelled provisional assumptions. A test of an assumption shows
 consistency with it, not that the assumption is valid. Add challenge cases for
-material assumptions and transformations beyond the supplied examples.
+material assumptions and transformations beyond the supplied examples. In a
+light-class part, add no challenge case whose only target is a failure
+outside the ordinary path (P9).
 Confirm that tests can detect meaningful failures. A regression test should
 fail without its fix. Preserve checks on promised
 behaviour through refactoring; test setup and organisation may change.
@@ -346,12 +349,23 @@ A blocking finding is a defect in behaviour, privacy, or data, a broken
 owner rule, or a failed or missing required check. A false or stale
 statement in a document or comment, a missing test of a low-risk branch,
 and a hardening idea do not block. The lead has them fixed and checks the
-delta itself, without a new review round. In light-class work, the lead also
+delta itself, without a new review round. An accepted edge case below is
+the exception: nobody fixes it. In light-class work, the lead also
 has a blocking finding fixed and checks the fix itself; a second round is
 only for a defect in behaviour, privacy, or data. A fix of a blocking
 finding in a high-class part gets a new review of the changed part.
 Mutation tables, history tables, and a line-by-line reading are tools for
 the high class, not default demands.
+
+An accepted edge case is a failure in a light-class part outside the
+ordinary path. The ordinary path is the conditions in `VISION.md`
+"Audience and environment", the acceptance criteria, and the recorded
+failure cases. The review records an accepted edge case as one non-blocking
+line: the condition and the result. Nobody fixes it, tests it, or records it
+elsewhere. It is not an exception. Privacy harm, data harm, a broken owner
+rule, and a failed or missing required check are never accepted edge cases,
+in any class. The lead does not relabel a blocking finding as an accepted
+edge case.
 
 The full verification runs once for each version to be merged that needs a
 full run under P6. The full-run rules below apply only to such a version.
