@@ -118,21 +118,27 @@ Before accepting, confirm:
   check itself, and the lead checked them.
 - Every required local, CI, integration, security, and applicable owner-only
   result is present and passing, or covered by an approved exception.
-- The full `$VERIFY_CMD` ran locally once for the version to be merged and
-  current integration base, by the party that the local `DOCTRINE.md` P6
-  and P9 name. When they name no party, the reviewer ran it for a change
-  with a high-class part, and the lead runs it for any other change. When
-  that party is the lead, run it yourself before merge. Do not repeat a
-  valid full run.
-  Failed or missing mandatory local results block merge. Existing required
-  CI must also pass, per the local contract.
+- The full verification ran once for the version to be merged and current
+  integration base, in the way that the local `DOCTRINE.md` P6 and P9
+  state. Where the local `STACK.md` names a required CI run as the full
+  run, that CI run is the full verification. Otherwise it is a local run of
+  the full `$VERIFY_CMD`. A change that the local contract exempts from the
+  full run needs none.
+- The party that the local P6 and P9 name ran the full verification, or
+  confirmed the CI run on the head and the integration base. When they name
+  no party, the reviewer did so for a change with a high-class part, and
+  the lead does so for any other change. When that party is the lead, do it
+  yourself before merge. Do not repeat a valid full run.
+  A failed or missing mandatory result blocks merge. Existing required CI
+  must also pass, per the local contract.
 - When the head or the integration base changed after the full run, the
-  party that ran it ran the affected checks again, as the local
-  `DOCTRINE.md` states. By default, that party runs only the affected
-  checks again.
+  affected checks ran again, as the local `DOCTRINE.md` states. By default,
+  the party that ran the full run runs only the affected checks again. For
+  a CI run, a new run on the new version replaces the earlier result.
 - When the local `DOCTRINE.md` P9 requires the reviewer's own run, the
   reviewer ran the full verification and required tests on the integrated
-  head/base in an isolated checkout.
+  head/base in an isolated checkout. When P9 lets the reviewer confirm a CI
+  run instead, the reviewer confirmed that run and recorded both revisions.
 - Changed requirements, checks, and exceptions received independent scrutiny.
 - Any required owner test is complete. Pending safe-release tests block merge.
 - The agreed scope is delivered and limitations are visible.

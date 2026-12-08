@@ -51,9 +51,13 @@ named entry there. For a repository without an application stack, use its
 explicit local verification contract. Never invent a successful command.
 During development, run the fast check and the tests of the changed parts
 (`STACK.md` §3). Where the repository has required CI, wait for a green
-result before review. Run the full `$VERIFY_CMD` once for each version to be
-merged, as `DOCTRINE.md` P9 assigns it: the reviewer for a change with a
-high-class part, otherwise the lead. Do not repeat a valid full run.
+result before review. Run the full verification once for each version to be
+merged, as `DOCTRINE.md` P6 and P9 assign it. Where `STACK.md` names a
+required CI run as the full run, that run is the full verification, and
+the reviewer confirms it for a change with a high-class part. Otherwise
+the full run is a local `$VERIFY_CMD` run: by the reviewer for a change
+with a high-class part, otherwise by the lead. Do not repeat a valid full
+run.
 
 A review PASS covers the reviewed version only. Before merge, confirm the
 current PR head, current base, required checks, required independent review,
@@ -101,8 +105,8 @@ idle. Never raise the priority of agent work.
 
 Use the host's sandbox and approval controls. When enabled, branch protections
 are the external merge gate. Otherwise, the gate is this contract's acceptance
-conditions and those of `DOCTRINE.md`, including the reviewer's own
-verification where P9 requires it. Never bypass hooks, weaken permissions or
+conditions and those of `DOCTRINE.md`, including the reviewer's check of
+the full run where P9 requires it. Never bypass hooks, weaken permissions or
 repository protections, read secret files, expose credentials, or recursively
 delete broad project paths. The reference `.claude/settings.json` is optional
 and must be merged with existing settings, never installed over them.
