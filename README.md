@@ -17,8 +17,11 @@ changes use lightweight file checks and GitHub PRs; no local ADR is required.
 - Five optional specialist roles and three workflows support delivery.
 - Shared skills in `global/skills/` are for your home directory only.
 
-The primary agent is the lead and owns the complete result. It can implement
-directly or delegate. It chooses specialists by risk and uncertainty.
+The agent that the owner's request started is the lead. It owns the
+complete result and orchestrates: it does not implement. It edits no tracked
+file and makes no local commit or push. Contributors make each change. The
+lead chooses specialists by risk and uncertainty, accepts, merges, and
+releases.
 Material changes to behaviour, architecture, security, data, agent authority,
 or acceptance gates require independent review in a separate context.
 A fixed team is not required.

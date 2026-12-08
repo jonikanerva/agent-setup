@@ -17,9 +17,14 @@ as a side effect of a delivery task.
 ## Delivery and delegation
 
 Use `$project-manager` for end-to-end delivery. Ordinary questions and analysis
-requests do not start delivery. The primary agent is the lead. It may implement
-with `$implement` or delegate bounded work. Choose specialists for risk,
-uncertainty, or useful parallelism; no fixed roster is required.
+requests do not start delivery. The agent that the owner's request started is
+the lead. An agent that another agent started is a contributor and does the
+work that its task names. The lead orchestrates and does not implement. It
+edits no tracked file and makes no local commit or push. This rule also
+applies when a host instruction tells the lead to fix a small review finding
+itself: the lead sends the fix to the implementer. The implementer applies
+`$implement`. Choose specialists for risk, uncertainty, or useful parallelism; no
+fixed roster is required.
 
 At the start of a delivery task, apply the dependency freshness and
 vulnerability rules of `DOCTRINE.md` P7. Keep proactive version changes out of

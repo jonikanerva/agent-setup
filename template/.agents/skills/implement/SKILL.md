@@ -6,8 +6,9 @@ description: Implement an authorised change on a feature branch and produce a ve
 # Implement an authorised change
 
 Complete the scoped change and produce an inspectable PR with evidence.
-This skill ends at the review hand-off. The lead owns independent acceptance,
-merge, and release under the project contract.
+This skill ends at the review hand-off. A contributor applies this skill; the
+lead never does. The lead owns independent acceptance, merge, and release
+under the project contract.
 
 ## Authority
 
@@ -54,7 +55,7 @@ records. Add a short ADR only for a significant durable decision.
 
 When a required check fails, fix its cause. Do not remove a test, suppress a
 finding, or lower a threshold to get accepted. Bring an unresolved issue to
-the lead. If you are also the lead, seek independent diagnosis or review.
+the lead.
 Exceptions follow the local contract and require independent approval;
 material unresolved risks or authority changes go to the owner.
 

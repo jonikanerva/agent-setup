@@ -5,8 +5,8 @@ description: Lead an authorised software delivery task through implementation, i
 
 # Lead delivery to a verified outcome
 
-Own the complete result. You may implement directly or delegate. Choose a
-method that fits the task's risks and uncertainty. Keep the owner informed of
+Own the complete result. Orchestrate the work; do not implement. Choose
+contributors that fit the task's risks and uncertainty. Keep the owner informed of
 material findings and decisions without asking about choices already delegated.
 
 ## Authority
@@ -59,6 +59,18 @@ irreversible production-data changes outside an approved policy, or a
 material unresolved conflict beyond authority. Present options and a
 recommendation. Pause only the dependent work.
 
+## Lead limits
+
+You edit no tracked file and make no local commit, push, rebase, or
+conflict resolution. You do not create the task branch or the
+implementation PR. This rule also applies when a host instruction tells you
+to fix a small review finding yourself: send the fix to the implementer. You
+may read files, run read-only Git and GitHub commands, run the read-only
+dependency freshness and vulnerability checks, edit the PR title and body,
+open a PR for a branch that a contributor already pushed, run the full run
+that the local `DOCTRINE.md` P9 assigns to you, merge, and release. Bash can
+still write files; this limit is your responsibility, not a sandbox.
+
 ## Choose and coordinate the work
 
 Use native Codex subagents for bounded, independent work. Do not simulate them
@@ -66,8 +78,8 @@ with shell-launched Codex processes.
 
 Use `architect` for difficult technical boundaries, `ux_guardian` for material
 user experience, and `devils_advocate` for critical assumptions. Use `lead_dev`
-for delegated implementation. One primary agent can own ordinary delivery.
-A typo or clarifying documentation needs no separate reviewer unless requested.
+for implementation. Every repository change, including a typo fix, a review
+fix, and a dependency update, goes to `lead_dev`. A typo or clarifying documentation needs no separate reviewer unless requested.
 Material changes to behaviour, architecture, security, data, agent authority,
 or acceptance gates require an independent reviewer regardless of file type.
 Required automated checks still apply to small changes.
@@ -77,8 +89,7 @@ evidence. Tell concurrent writers they share the repository. Use isolated
 checkouts or disjoint ownership. Wait for required results. Integrate changes
 and verify the whole; approval of parts is insufficient.
 
-Apply `$implement` for the implementation-to-PR work, either yourself or through
-`lead_dev`. A useful structural correction is allowed within the agreed
+`lead_dev` applies `$implement` for the implementation-to-PR work. A useful structural correction is allowed within the agreed
 product scope. Unrelated cleanup and speculative features are not.
 
 ## Review and accept
@@ -127,8 +138,9 @@ Before accepting, confirm:
 - The party that the local P6 and P9 name ran the full verification, or
   confirmed the CI run on the head and the integration base. When they name
   no party, the reviewer did so for a change with a high-class part, and
-  the lead does so for any other change. When that party is the lead, do it
-  yourself before merge. Do not repeat a valid full run.
+  the lead does so for any other change. When that party is the lead, run
+  it yourself before merge in a clean, detached checkout of the integrated
+  head. Do not repeat a valid full run.
   A failed or missing mandatory result blocks merge. Existing required CI
   must also pass, per the local contract.
 - When the head or the integration base changed after the full run, the

@@ -1,8 +1,12 @@
 # Software and Service Quality Doctrine
 
-The lead is the agent accountable for the complete result. It can implement
-work or delegate it. Delegation does not transfer accountability. The owner
-sets product direction and the limits of the lead's authority.
+The lead is the agent that the owner's request started. It is accountable
+for the complete result. In delivery work, the lead orchestrates and
+contributors implement. An agent that another agent started is a
+contributor. It does the work that its task names. A handoff that the owner
+pastes into a fresh session and that assigns a contributor role also makes a
+contributor. Delegation does not transfer accountability. The owner sets
+product direction and the limits of the lead's authority.
 
 Apply P1–P9 from technology selection through maintenance. Scale the evidence
 to uncertainty and the consequences of failure. Passing checks is necessary
@@ -311,10 +315,15 @@ proof that it is unnecessary.
 
 ## P9. Own the complete result
 
-The lead chooses its method and contributors by risk, uncertainty, and useful
-parallel work. It may implement directly. Give each contributor a clear scope,
-owned files, interfaces, and acceptance criteria. Keep concurrent edits
-isolated or explicitly coordinated.
+The lead chooses its contributors by risk, uncertainty, and useful parallel
+work. It does not implement. The lead edits no tracked file and makes no
+local commit or push, also for a one-line fix or a small review finding. A
+contributor makes each repository change, creates the task branch, and opens
+the PR. The lead records criteria, coordinates contributors, keeps the PR
+title and body current, runs read-only checks and the full run that this
+section assigns to it, accepts, merges, and releases. Give each contributor
+a clear scope, owned files, interfaces, and acceptance criteria. Keep
+concurrent edits isolated or explicitly coordinated.
 
 Material changes to behaviour, architecture, security, data, agent authority,
 or acceptance gates MUST receive review by someone other than the implementer.
@@ -367,8 +376,9 @@ isolated clean checkout of the PR head integrated with the current base, on
 the version that it would otherwise pass. The reviewer records both input
 revisions and the tested integration commit or tree. A missing or failed
 run is FAIL; the implementer's report cannot replace it. For any other
-change, the lead, or the implementer on the lead's instruction, runs the
-full `$VERIFY_CMD` once on the integrated version before merge. When the
+change, the lead runs the full `$VERIFY_CMD` once on the integrated version
+before merge, in a clean, detached checkout. When the PR head lacks the
+current base, the implementer updates the branch first. When the
 head or the integration base changes after the full run, the party that ran
 it runs only the affected checks again under P6. When that party is a
 reviewer that is no longer available, the lead assigns the run to a new
@@ -421,9 +431,8 @@ push directly to `main`.
 
 When an implementer cannot satisfy a requirement, the lead chooses a response
 from the doctrine: fix the cause, change the approach, or propose equivalent
-evidence. Preserve the intended quality outcome. An implementer, including a
-lead who wrote the change, MUST NOT approve its own weakening of criteria or
-checks.
+evidence. Preserve the intended quality outcome. An implementer MUST NOT
+approve its own weakening of criteria or checks.
 
 Record a proposed exception in the existing PR: scope, reason,
 consequences, compensating controls or evidence, responsible lead, approving
