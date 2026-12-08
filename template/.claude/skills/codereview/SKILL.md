@@ -43,6 +43,12 @@ Require an existing PR and retrieve its current head and base. If the PR is
 missing, return that prerequisite to the lead; do not create it as a fallback.
 Read the request or linked issue, current PR body, complete diff, surrounding
 code, retained commits, required check results, and relevant project rules.
+Read the binding decisions and the accepted edge cases that the lead recorded
+in the issue or the PR, and review against them. An accepted edge case is
+not blocking, unless the local `DOCTRINE.md` excludes it, for example privacy
+or data harm.
+In a later round, read the earlier review. Review the changed part and what
+it can break, and state for each earlier blocking finding whether it is fixed.
 Record the head and integration base. Do not rely on implementation-chat
 conclusions. Do not derive expected behaviour from the code being reviewed.
 Compare derived criteria and assumptions with the original task and source
@@ -104,8 +110,10 @@ that it passed on the reviewed head and the integration base, and record
 both revisions.
 When the local contract assigns the full `$VERIFY_CMD` to the lead after the
 review, list that run as pending for the lead; it is not a finding.
-If the base is already an ancestor of the head, the head is that integration
-result. Otherwise prepare an automatic synthetic integration snapshot. Do not
+A base that moved since an earlier round is not an implementation finding;
+list the branch update or new run that the local contract needs as pending
+evidence. If the base is already an ancestor of the head, the head is that
+integration result. Otherwise prepare an automatic synthetic integration snapshot. Do not
 resolve conflicts or fix product code as the reviewer; return FAIL to the lead.
 Use the repository's full verification contract when it has no application
 `$VERIFY_CMD`. Tests included in that command need not be run twice.
@@ -138,7 +146,11 @@ not state it, the default is: a blocking finding is a defect in behaviour,
 privacy, or data, a broken owner rule, or a failed or missing required check.
 A false or stale statement in a document or comment, a missing test of a
 low-risk branch, and a hardening idea do not block.
-Report every other finding as a non-blocking note, in a separate section. The
+Report every other finding as a non-blocking note, in a separate section.
+Report every finding in one round; do not hold one back for a later round.
+In a later round, a new finding in code that the fix did not change or affect
+is a missed finding. Mark it as missed. It blocks only when the blocking rule
+above makes it blocking; otherwise it is a non-blocking note. The
 local `DOCTRINE.md` states whether the lead can check the fix of a note
 without a new review round; by default, the lead checks that fix itself.
 The local `DOCTRINE.md` P9 states when a finding is an accepted edge case.
