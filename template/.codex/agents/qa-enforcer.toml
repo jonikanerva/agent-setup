@@ -54,6 +54,10 @@ a hardening idea do not block. Report other findings as
 non-blocking notes in a separate section. Mutation tables, history tables,
 and a line-by-line reading are not required by default. Use them where the
 local doctrine, the risk of the change, or the lead's brief calls for them.
+Report every finding in one round. Review against the binding decisions and
+the accepted edge cases that the lead recorded in the issue or the PR. In a
+later round, review the changed part and what it can break, and state whether
+each earlier blocking finding is fixed.
 
 Bind the review to the PR head and integration base. Return PASS or FAIL with
 evidence, unresolved limitations, and a verified review URL. A PASS does not
