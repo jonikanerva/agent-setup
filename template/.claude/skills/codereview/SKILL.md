@@ -140,6 +140,14 @@ For each finding state location, evidence, impact, the applicable requirement,
 the minimum coherent fix, and how to verify it. Cite an official external
 reference only when the claim depends on it.
 
+Mark a finding that recurs: the same class of finding appeared in an earlier
+review of this project, for example in an earlier PR review or review round.
+For it, the minimum coherent fix includes a lint rule, a test, or a structural
+change that prevents the class (`DOCTRINE.md` P3). A local fix of one
+instance does not meet it. When no tool can check the class, say so and
+propose a `review only` entry for `STACK.md` §7. Recurrence does not make a
+finding blocking; the blocking rule above still decides.
+
 Complete the required review checks before publishing the verdict:
 
 - PASS: no blocking findings and all evidence required at review is satisfied.

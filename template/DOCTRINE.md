@@ -81,6 +81,12 @@ Never suppress a finding or weaken a check merely to obtain a pass.
 
 When an error recurs, prefer a structural fix or a check that prevents its
 class. Add prose rules only when a stronger mechanism is not practical.
+A review finding that recurs gets the same treatment. When a reviewer reports
+the same class of finding a second time, the fix adds a lint rule, a test, or
+a structural change that prevents the class. A local fix of that one instance
+is not enough. When the check is large or outside the agreed scope, the lead
+reports it as a follow-up with a reason (P9). When no tool can check the
+class, add it to `STACK.md` §7 as an entry marked `review only`.
 
 **Evidence:** Enforced invariants, check results, and explicit gaps.
 
