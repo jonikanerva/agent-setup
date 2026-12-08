@@ -85,6 +85,9 @@ yourself and all required tests in an isolated checkout of the PR head merged
 with the current integration base. When P9 does not require it, confirm that
 the evidence that the local contract requires at review, by default the
 recorded local verification and the CI result, names the reviewed head.
+Where the local `STACK.md` names a required CI run as the full run, confirm
+that it passed on the reviewed head and the integration base, and record
+both revisions.
 When the local contract assigns the full `$VERIFY_CMD` to the lead after the
 review, list that run as pending for the lead; it is not a finding.
 If the base is already an ancestor of the head, the head is that integration

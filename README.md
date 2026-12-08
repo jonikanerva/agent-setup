@@ -51,7 +51,8 @@ surface has the high or the light risk class. The high class covers harm
 that is hard to reverse; `STACK.md` names its surfaces. Light-class work
 gets one review round. The full verification runs once for each merged
 version: the reviewer runs it for a change with a high-class part, and the
-lead runs it for any other change. Only a defect in behaviour, privacy, or
+lead runs it for any other change. A project can name a required CI run as
+this full run in `STACK.md`; the reviewer then confirms the CI result. Only a defect in behaviour, privacy, or
 data, a broken owner rule, or a failed or missing required check blocks a
 review. At a third review round, the lead stops and asks the owner. See
 `DOCTRINE.md` P1, P6, and P9.
@@ -210,7 +211,10 @@ See `DOCTRINE.md` P6 and P9 for the full rule. Name the high-class surfaces
 in `STACK.md` §0 and implement the fast check of §3. For a change with a
 high-class part, the reviewer runs the full verification once on the
 integrated head/base before PASS. For any other change, the lead runs it
-once before merge. This does not add review to low-impact work.
+once before merge. When `STACK.md` names a required CI run as the full run,
+that run replaces the local full run, and the reviewer confirms its result
+on the head and the integration base. This does not add review to
+low-impact work.
 Repository settings remain owner-controlled.
 
 ### Before first real adoption
@@ -218,7 +222,7 @@ Repository settings remain owner-controlled.
 Run a small task in an isolated test project with actual Claude Code and Codex
 sessions before adoption in a real project. Verify role and skill
 loading, a separate reviewer context, the reviewer's own full verification
-of a high-class change, and merge blocking for a failed required check or pending required owner test.
+of a high-class change (or its confirmation of the required CI run), and merge blocking for a failed required check or pending required owner test.
 Confirm that the reviewer leaves product files unchanged and does not merge,
 while allowing isolated scratch files and build outputs.
 

@@ -371,6 +371,8 @@ and the full `$VERIFY_CMD` locally for the exact mergeable version against
 the current integration base. Failed or missing required local checks block
 merge. Existing required CI must also pass; follow `DOCTRINE.md` P6 and
 the local host contract for the full verification and CI policy.
+To make a required CI run the full run (`DOCTRINE.md` P6), name that run
+in §3; the local full run is then the fallback.
 Keep this matrix current. Assign each applicable check a phase:
 before merge or after release. Missing pre-merge evidence blocks merge;
 missing post-release evidence blocks a claim of successful release. A future
