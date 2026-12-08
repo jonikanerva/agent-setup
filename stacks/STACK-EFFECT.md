@@ -282,23 +282,25 @@ Prefer supported platform capabilities. New entries need a PR rationale for nece
 
 ## 7. Stack-specific reject-list additions
 
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+
 The following are forbidden unless a §13 entry explicitly permits them:
 
-- explicit or implicit `any`; `as unknown as`; casts that bypass type checking instead of Schema guards or `satisfies`;
-- `// @ts-ignore` / `// @ts-expect-error` without a precise inline reason naming the underlying TypeScript limitation, and a tracking issue;
-- `throw` in domain logic;
-- direct I/O imports in pure core modules (§0 package boundaries, §2.1);
-- untyped external data reaching code before Effect Schema decode/narrowing;
-- `console.*` in shipped code;
-- class-based React components;
-- `useEffect` for server-state data fetching;
-- reading wall-clock time directly (`Date.now()` / `new Date()`) in domain logic instead of the `Clock` capability; naive/local-time instants or manual UTC-offset arithmetic (see §10);
-- raw `fetch` from React components;
-- hand-rolled error-to-response glue in HttpApi handlers;
-- preview packages or incompatible major versions without the required compatibility evidence;
-- integration-seam code written against remembered package APIs without a current-docs check (§6 → Documentation lookups);
-- background polling or long-lived connections without active user interaction;
-- new production dependencies without a §6 entry approved in advance.
+- explicit or implicit `any`; `as unknown as`; casts that bypass type checking instead of Schema guards or `satisfies`. Enforced by: `@typescript-eslint/no-explicit-any` (in `strict-type-checked`) and tsc `noImplicitAny` for `any`; `@typescript-eslint/consistent-type-assertions` with `assertionStyle: "never"` for casts (the project turns it on).
+- `// @ts-ignore` / `// @ts-expect-error` without a precise inline reason naming the underlying TypeScript limitation, and a tracking issue. Enforced by: `@typescript-eslint/ban-ts-comment` (in `strict-type-checked`): it bans `@ts-ignore` and requires a description of at least 10 characters on `@ts-expect-error`. The named constraint and the tracking issue are review only.
+- `throw` in domain logic. Enforced by: ESLint `no-restricted-syntax` with the selector `ThrowStatement`, scoped to `packages/domain`.
+- direct I/O imports in pure core modules (§0 package boundaries, §2.1). Enforced by: ESLint `no-restricted-imports` (§0 package boundaries).
+- untyped external data reaching code before Effect Schema decode/narrowing. Enforced by: `@typescript-eslint/no-unsafe-assignment` and the other `no-unsafe-*` rules in `strict-type-checked`. They catch `any` values such as the result of `JSON.parse`. Other paths are review only.
+- `console.*` in shipped code. Enforced by: ESLint `no-console`.
+- class-based React components. Enforced by: review only.
+- `useEffect` for server-state data fetching. Enforced by: review only.
+- reading wall-clock time directly (`Date.now()` / `new Date()`) in domain logic instead of the `Clock` capability; naive/local-time instants or manual UTC-offset arithmetic (see §10). Enforced by: ESLint `no-restricted-properties` for `Date.now` and `no-restricted-syntax` for `new Date()`, scoped to domain code. Manual UTC-offset arithmetic is review only.
+- raw `fetch` from React components. Enforced by: ESLint `no-restricted-globals` for `fetch`, scoped to the web components.
+- hand-rolled error-to-response glue in HttpApi handlers. Enforced by: review only. The typed-error contract tests (§2.5) catch a wrong public error shape.
+- preview packages or incompatible major versions without the required compatibility evidence. Enforced by: review only.
+- integration-seam code written against remembered package APIs without a current-docs check (§6 → Documentation lookups). Enforced by: review only.
+- background polling or long-lived connections without active user interaction. Enforced by: review only.
+- new production dependencies without a §6 entry approved in advance. Enforced by: review only.
 
 ---
 

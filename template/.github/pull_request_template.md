@@ -28,6 +28,7 @@ assumptions from requirements and observed facts; state unresolved user-visible 
 - Full verify: <who ran it once, on which head and base, and the result; or pending for the lead>
 - Reproduction: <procedure/script, safe inputs or reconstruction, expected
   outcomes and sources, retained result links; agent trial inputs/settings if used>
+- Recurring findings: <the check added for each review finding class that recurred, or the reason none is practical; none when no finding recurred>
 - Independent review: <required or not, reason, and review link when complete>
 - Required owner-only checks: <none, result for this version, or pending action>
 

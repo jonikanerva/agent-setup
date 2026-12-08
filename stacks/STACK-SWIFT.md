@@ -116,14 +116,16 @@ external data transfers, costs, or material lock-in need owner approval.
 
 ## 7. Stack-specific reject-list additions
 
-- `ObservableObject`, `@StateObject`, `@ObservedObject`, `@EnvironmentObject`, `@Published` in **new** code — Observation framework only.
-- `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, `MainActor.assumeIsolated` without an inline-justified, audited reason.
-- `DispatchQueue.main.async` "to fix a warning" — fix isolation properly.
-- `print()` in shipped code; `os.Logger` lines that interpolate PII values without `.private`.
-- `AnyView`, broad type erasure, reflection tricks unless there is a measured benefit.
-- Force-unwraps (`!`) and `try!` outside tests and `#Preview`.
-- Using a `Date` instant for a date-only value or recurring calendar rule; implicit timezone conversion or manual UTC-offset arithmetic (see §10).
-- New SwiftPM packages without the §6 assessment and an updated resolved dependency graph.
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+
+- `ObservableObject`, `@StateObject`, `@ObservedObject`, `@EnvironmentObject`, `@Published` in **new** code — Observation framework only. Enforced by: review only.
+- `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, `MainActor.assumeIsolated` without an inline-justified, audited reason. Enforced by: review only. The Swift 6 compiler (§2) checks isolation but does not ban these escape hatches.
+- `DispatchQueue.main.async` "to fix a warning" — fix isolation properly. Enforced by: review only.
+- `print()` in shipped code; `os.Logger` lines that interpolate PII values without `.private`. Enforced by: review only. This profile uses no SwiftLint (§2), and `swift-format` has no rule for either part.
+- `AnyView`, broad type erasure, reflection tricks unless there is a measured benefit. Enforced by: review only.
+- Force-unwraps (`!`) and `try!` outside tests and `#Preview`. Enforced by: `swift-format` `NeverForceUnwrap` and `NeverUseForceTry`, enabled in `.swift-format`. Both rules skip test code as their documentation defines it. `#Preview` is review only.
+- Using a `Date` instant for a date-only value or recurring calendar rule; implicit timezone conversion or manual UTC-offset arithmetic (see §10). Enforced by: review only.
+- New SwiftPM packages without the §6 assessment and an updated resolved dependency graph. Enforced by: review only.
 
 ---
 
