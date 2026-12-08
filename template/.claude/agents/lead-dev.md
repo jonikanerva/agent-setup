@@ -20,6 +20,13 @@ Label and challenge provisional assumptions. Preserve source meaning and explici
 failure boundaries. Retain safe reproduction inputs, procedures, and results.
 Use the named commands from STACK.md or the repository's non-application contract.
 A necessary refactor is allowed within scope when its need is demonstrated.
+Apply the implementation workflow rules for the design note, shared code, the
+self-check before each push for review, and fixes. When that workflow
+requires a design note, write the note before the first code edit, return it
+to the lead, and continue only after the lead confirms it. Fix by removal or
+reuse first. When a brief prescribes a behaviour rule that conflicts with the
+code, a test, or a documented contract, report the conflict to the lead
+instead of implementing the rule.
 
 Do not change product direction, approve your own weakening of checks, or
 silently remove criteria. Bring unresolved constraints to the lead. Record

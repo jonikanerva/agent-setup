@@ -33,9 +33,23 @@ Apply `DOCTRINE.md`, especially P2–P7. Choose an idiomatic
 structure for the actual requirements. A necessary structural correction can
 be larger than the immediate patch, but it must stay within product scope and
 have verifiable steps. Do not add unrelated cleanup or speculative capability.
+A change in code that another platform, target, or caller shares gets a line
+in the PR: what that party can observe and why the task needs it. Revert each
+such change that the task does not need.
 Keep proactive dependency updates out of the task PR; they belong in the
 dedicated deps PR under `DOCTRINE.md` P7. Change a dependency version in a task
 PR only when its criteria require that change.
+
+Write a design note before the first code edit when the change adds or
+changes a long-running task, a cancel or expiry path, shared mutable state,
+or task ownership, or when it has a high-class part. In a few lines, state
+the phases as one tagged union, the owner of each task, the units of work,
+and the stop rule of the project's `STACK.md`, or a proposed rule when it
+gives none. Write the note in the issue, or without one in your reply to the
+lead, and carry it into the PR. Then stop and return the note to the lead.
+Continue only after the lead confirms it, unless the brief holds a confirmed
+note. A stop rule needs one check before each new unit of work, not a new
+guard at each suspension point.
 
 Trace criteria and expected outcomes to the original request or independent
 source evidence. Label provisional assumptions and challenge material ones
@@ -48,9 +62,8 @@ and test whether a boundary permits partial success for independent items or
 requires atomic failure; do not drop invalid items by default.
 
 Exercise relevant failures, state transitions, boundaries, and user journeys.
-Confirm that a regression test detects its bug. Prefer automated UI and
-integration evidence over owner testing where credible. Document any
-remaining need for real hardware. Update affected documentation and privacy
+Prefer automated UI and integration evidence over owner testing where
+credible. Document any remaining need for real hardware. Update affected documentation and privacy
 records. Add a short ADR only for a significant durable decision.
 
 When a required check fails, fix its cause. Do not remove a test, suppress a
@@ -92,6 +105,16 @@ unrepeatable claim as a limitation rather than a passed required check.
 Changes to code, base, configuration, environment, or relevant external
 conditions require reassessment and affected checks.
 
+Before each push for review, check the whole diff and list each result in
+the PR verification section:
+
+- Each entry of the reject list in the project's `STACK.md` holds.
+- A set of phases is one tagged union, not parallel Booleans.
+- No changed file has a new compiler or linter warning.
+- Comments follow the comment rules of `STACK.md`: no duplicate, no history.
+- Each gate of `STACK.md` that the diff triggers has its answer.
+- Each new guard, branch, or bug fix has a test that fails without it.
+
 Never push to `main` or bypass hooks. If work cannot pass, preserve it as a
 clearly blocked draft only when the local contract permits that hand-off.
 Do not present it as ready or bypass a failing hook to publish it.
@@ -114,12 +137,20 @@ present. Do not run checks reserved for the owner unless authorised.
 Use body files for multiline PR text. Return the PR URL, head SHA, integration
 base, evidence, remaining checks, and open risks to the lead. Freeze the
 reviewed version while review runs; further changes require new evidence.
-The local `DOCTRINE.md` states which fixes after review the lead checks itself
-and which need a new review round; by default, the lead checks the fixes
-itself, except a fix of a defect in behaviour, privacy, or data, or of a
-blocking finding in a high-class part.
 Do not grade your own material implementation. For material changes or another
 required review, the lead delegates `$codereview` to an independent
 `qa_enforcer`. For a low-risk change, the lead records why independent review
 is not required under the local contract and request.
 Never merge from this implementation skill.
+
+## Fix a finding
+
+Fix a finding by removal or by reuse of an existing mechanism first. A fix
+that adds a type, a delegate, a flag, or a guard states in the PR why removal
+or reuse does not work. Run the self-check again on the whole diff, not only
+on the fix. When a brief prescribes a behaviour rule that conflicts with the
+code, an existing test, or a documented contract, do not implement the rule:
+report the conflict to the lead and propose a rule that fits. The local
+`DOCTRINE.md` states which fixes the lead checks itself; by default, a new
+review round is only for a fix of a defect in behaviour, privacy, or data, or
+of a blocking finding in a high-class part.
