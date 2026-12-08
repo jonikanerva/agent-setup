@@ -138,6 +138,7 @@ Each entry ends with how it is enforced: a compiler or type-checker setting, a n
 - Class-based React components — function components only. Enforced by: review only.
 - Redux, MobX, Recoil, Jotai unless `Section 6 → Approved Dependencies` explicitly authorises them. Enforced by: ESLint `no-restricted-imports` for those packages.
 - `process.env.X` reads outside a single `env.ts` module that validates with zod and re-exports a typed constant. Enforced by: ESLint `no-restricted-properties` on `process.env`, with an override that allows `env.ts`. Validation with zod in `env.ts` is review only.
+- Hidden retries, unbounded timeouts, and uncontrolled randomness, clock, or live network access in tests. Enforced by: review only.
 
 ---
 

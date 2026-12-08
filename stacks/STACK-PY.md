@@ -188,6 +188,7 @@ Each entry ends with how it is enforced: a compiler or type-checker setting, a n
 - **Wildcard imports** (`from x import *`) and dependencies not listed + pinned in `manifest.json`. Enforced by: Ruff `F403` for wildcard imports. Dependencies that are not listed and pinned in `manifest.json` are review only.
 - **Naive `datetime` values used as instants**; use `dt_util.utcnow()` or an explicit timezone. Local calendar values require distinct types and declared conversion rules (see §10). Enforced by: Ruff `DTZ001`, `DTZ003`, and `DTZ005` for naive construction. Other naive uses are review only.
 - **Implicit conversion between local calendar values and instants, or manual UTC-offset arithmetic** — use `dt_util` and named timezone rules. Enforced by: review only.
+- Hidden retries, unbounded timeouts, and uncontrolled randomness, clock, or live network access in tests. Enforced by: review only.
 
 ---
 

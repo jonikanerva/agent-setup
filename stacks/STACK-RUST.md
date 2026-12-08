@@ -454,6 +454,7 @@ Each entry ends with how it is enforced: a compiler or type-checker setting, a n
 - Two rustls crypto providers in one binary, for example SQLx `tls-rustls-ring-webpki` together with reqwest `rustls` (aws-lc-rs). rustls panics when a certificate verifier is built without an explicit provider, so `sslmode=verify-ca` or `verify-full` stops the process. Check `cargo tree -i ring` and `cargo tree -i aws-lc-rs` after a TLS feature change. Enforced by: review only. The entry names the `cargo tree` check to run after a TLS feature change.
 - useEffect for server-data fetching, duplicate global query stores without need, or auth-scoped cache reuse across users/tenants. Enforced by: review only.
 - Host-local timezone arithmetic, invented instants for date-only values, or manual UTC-offset calculations (§10). Enforced by: review only.
+- Hidden retries, unbounded timeouts, and uncontrolled randomness, clock, or live network access in tests. Enforced by: review only.
 
 Scope tests and tooling according to their contracts. Supported platform APIs
 and justified lossless operations do not need blanket bans. New frontend

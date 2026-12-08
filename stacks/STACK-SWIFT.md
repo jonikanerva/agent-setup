@@ -126,6 +126,7 @@ Each entry ends with how it is enforced: a compiler or type-checker setting, a n
 - Force-unwraps (`!`) and `try!` outside tests and `#Preview`. Enforced by: `swift-format` `NeverForceUnwrap` and `NeverUseForceTry`, enabled in `.swift-format`. Both rules skip test code as their documentation defines it. `#Preview` is review only.
 - Using a `Date` instant for a date-only value or recurring calendar rule; implicit timezone conversion or manual UTC-offset arithmetic (see §10). Enforced by: review only.
 - New SwiftPM packages without the §6 assessment and an updated resolved dependency graph. Enforced by: review only.
+- Hidden retries, unbounded timeouts, and uncontrolled randomness, clock, or live network access in tests. Enforced by: review only.
 
 ---
 

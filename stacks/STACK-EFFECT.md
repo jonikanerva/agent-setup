@@ -301,6 +301,7 @@ The following are forbidden unless a §13 entry explicitly permits them:
 - integration-seam code written against remembered package APIs without a current-docs check (§6 → Documentation lookups). Enforced by: review only.
 - background polling or long-lived connections without active user interaction. Enforced by: review only.
 - new production dependencies without a §6 entry approved in advance. Enforced by: review only.
+- Hidden retries, unbounded timeouts, and uncontrolled randomness, clock, or live network access in tests. Enforced by: review only.
 
 ---
 
