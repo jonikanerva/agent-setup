@@ -3,6 +3,7 @@
 ## What this repository provides
 
 This repository distributes static project guidance for Claude Code and Codex.
+The same guidance works in [T3 Code](#t3-code), which runs both hosts.
 Every file is the final artifact. There is no generator or hidden source format.
 
 The doctrine and delivery workflows below describe how agents work in target
@@ -73,9 +74,10 @@ Stop after the assigned task unless a larger work queue was authorised.
 ## Technical basis
 
 Claude uses [custom subagents](https://code.claude.com/docs/en/sub-agents) and
-[skills](https://code.claude.com/docs/en/skills). The lead invokes
-`/codereview`; its forked context runs `qa-enforcer` directly. This avoids
-a second QA wrapper. The lead waits for the result before acceptance.
+[skills](https://code.claude.com/docs/en/skills). The `/codereview` skill
+forks into `qa-enforcer`. In a project whose contract has the section
+`## Cross-provider routing`, the fork returns a handoff to the review model
+and issues no verdict. In an older project, it reviews as before.
 
 [Agent Teams](https://code.claude.com/docs/en/agent-teams) are an optional,
 experimental choice for work that benefits from teammate coordination.
@@ -103,6 +105,33 @@ check, and correct each file that it names.
 
 Both hosts implement the same decision boundaries and evidence requirements.
 Their tool syntax and orchestration remain explicit and separate.
+
+### T3 Code
+
+T3 Code runs Claude Code and Codex as provider harnesses.
+A T3 thread therefore loads the project `CLAUDE.md` or `AGENTS.md` and the
+same roles and skills. T3 Code is not a third host tree. It adds the
+`delegate_task` tool, which can start a child agent on another provider and
+model. Both `project-manager` skills hold one routing block with the model
+of each role. The lead starts a role of its own provider as a native
+subagent and a role of the other provider with `delegate_task`. Each review
+round is a new `delegate_task` on the review model in a separate worktree.
+When a routed model is not available, the lead stops and tells the owner.
+
+You select the model of the lead thread in T3 Code. The setup cannot pin it.
+
+Without T3 Code, a host cannot start a model of the other provider. Plain
+Claude Code runs the build roles and hands off a required review. Plain
+Codex runs the review and hands off implementation, architecture, and
+design. A handed-off stage stays pending until the owner runs it in a
+session of the other provider or in T3 Code. A substitute model needs the
+owner's exception for the task.
+
+The contracts tell the lead not to edit files, also when a host instruction
+tells it to fix a small review finding itself. This is an instruction, not a
+sandbox: the lead can still write through Bash. The adoption trial below
+must show that the lead delegates such a fix on each harness. Until it does,
+unattended T3 delivery is not established for that harness.
 
 ## Layout
 
@@ -208,7 +237,10 @@ cp template/VISION.md "$PROJECT_DIR/VISION.md"
 cp stacks/STACK-TS.md "$PROJECT_DIR/STACK.md"
 ```
 
-Copy the contract for the selected host, or both when the project uses both:
+Copy the contract for the selected host, or both when the project uses both.
+A project that uses T3 Code with both providers needs both contracts and
+both host trees, because a delegated child loads the contract of its own
+host:
 
 ```sh
 cp template/CLAUDE.md "$PROJECT_DIR/CLAUDE.md"
@@ -241,6 +273,12 @@ loading, a separate reviewer context, the reviewer's own full verification
 of a high-class change (or its confirmation of the required CI run), and merge blocking for a failed required check or pending required owner test.
 Confirm that the reviewer leaves product files unchanged and does not merge,
 while allowing isolated scratch files and build outputs.
+
+For T3 Code, run the trial on each lead harness. Also verify that a native
+pinned role reports its pinned model, that each review runs on the review
+model in a separate worktree, that the lead makes no commit, that the lead
+sends a one-line review fix to the implementer, and that a second
+`delegate_task` continues a delegated implementer on its branch.
 
 Record the procedure, host versions, results, and unverified items in the PR.
 Distinguish enforced restrictions from instructions: `workspace-write` permits
@@ -324,7 +362,12 @@ references, and validates shell syntax. It also checks each stack profile.
 A profile file name must match `STACK-<NAME>.md`. A profile must contain
 sections 0–15 and one row for each of the five commands. The profile table
 in this README must list exactly the files in `stacks/`. A shared skill
-name must not match a template skill name. The regression
+name must not match a template skill name. The model pins of the role
+files, the routing block, and every model id in `template/` and this README
+must match the constants in `bin/check-static.py`. Both `project-manager`
+skills must hold the same routing block. Both template contracts must hold
+the routing marker and no model id; `DOCTRINE.md`, `VISION.md`, and
+`stacks/` hold no model id either. The regression
 suite tests malformed artifacts and isolated linking for both hosts,
 including safe pruning. It also tests project copying in temporary
 directories and checks that shared skills are never copied.

@@ -71,6 +71,60 @@ open a PR for a branch that a contributor already pushed, run the full run
 that the local `DOCTRINE.md` P9 assigns to you, merge, and release. Bash can
 still write files; this limit is your responsibility, not a sandbox.
 
+## Route the roles
+
+The routing block below states the model of each role. The block is the
+same in the Claude and the Codex skill.
+
+<!-- routing:start -->
+| Work | Roles | T3 provider | Model | T3 options |
+| --- | --- | --- | --- | --- |
+| Implementation, architecture, design, assumption challenge | `lead-dev`, `architect`, `ux-guardian`, `devils-advocate` | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Code review | `qa-enforcer` | `codex` | `gpt-6.2-astra` | `reasoningEffort: high` |
+<!-- routing:end -->
+
+In T3 Code, the `delegate_task` tool is available. T3 tools can load late;
+try to load the tool once before you treat T3 as absent. Call
+`orchestrator_capabilities` once before the first `delegate_task`. When a
+routed model or option is not available, stop the dependent work and tell
+the owner. Never substitute a model unless the owner grants an exception for
+the task.
+
+Start a role of your own provider as a native foreground subagent in the
+shared checkout. Do not pass a model or an effort; the role file holds them.
+Use `delegate_task` with the target of the routing block for a role of the
+other provider, for a separate checkout (`isolation: "worktree"`), and for
+background or parallel work. Each review round is a new `delegate_task` with
+`role: "review"` and `isolation: "worktree"`, also when you run on the review
+provider. To continue a delegated implementer, start a new `delegate_task`
+that names its PR branch and the finding.
+
+A delegated child gets no parent history, and the `role` value loads no
+role file. Write a complete task text: the role and its file, the skill to
+apply, the original task or issue, the criteria, the scope and owned files,
+the PR, head, and base where they exist, the limits, and the expected
+reply. For example:
+
+- Review: "You are the independent reviewer in a separate context. Run
+  `$codereview` on PR <URL>. Original task: <request or issue URL>. Round
+  <R>. Do not edit, push, or merge. Reply with the verdict, the reviewer
+  model, the reviewed head and base, and the review URL."
+- Implementation: "You are a contributor in the `lead-dev` role
+  (`.claude/agents/lead-dev.md`). Apply `/implement` for <scope, criteria,
+  owned files>. Do not merge. Reply with the PR URL, head, base, and
+  evidence."
+- Design: "You are a contributor in the `<role>` role. Read
+  `.claude/agents/<role>.md` and act as that role for <question>. Do not edit
+  files. Reply with your recommendation and evidence."
+
+Accept a review only from the routed review model. The verdict names it.
+
+Without T3 Code, run the stages that this host can run on their pinned
+model. A stage that needs the other provider stays pending. Give the owner
+a handoff: the task text above, with the criteria, limits, PR head, and
+integration base. The owner runs it in a session of the other provider or
+in T3 Code. Continue after its result arrives. For example, plain Codex starts `qa_enforcer` natively and hands off implementation, architecture, and design.
+
 ## Choose and coordinate the work
 
 Use native Codex subagents for bounded, independent work. Do not simulate them
@@ -95,9 +149,11 @@ product scope. Unrelated cleanup and speculative features are not.
 ## Review and accept
 
 For a material change, an explicit review request, or a stricter local review
-rule, start `qa_enforcer` with the PR, criteria, and evidence in a separate context.
-It reads and runs `$codereview`. Request a fresh context without implementation
-history when the host supports it. Wait for its final result.
+rule, start the review on the review model as "Route the roles" states. In T3
+Code, that is a new `delegate_task`. Without T3 Code, start `qa_enforcer` with
+the PR, criteria, and evidence in a separate context; it reads and runs
+`$codereview`. Request a fresh context without implementation history when the
+host supports it. Wait for its final result.
 
 For a low-risk change that needs no independent review, the lead verifies the
 result and records why this path applies. The remaining acceptance checks

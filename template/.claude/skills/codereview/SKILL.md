@@ -21,6 +21,15 @@ and build outputs belong in an isolated review checkout or temporary location.
 Use the project's declared safe review environment; do not run unknown commands
 with production access or secrets.
 
+## Route first
+
+Read the local `CLAUDE.md` before the review. When it has the section
+`## Cross-provider routing`, this project routes code review to another
+model, and this Claude context must not issue a verdict. Return a review
+handoff to the lead instead: the PR URL, head, base, criteria, evidence,
+and a pointer to the routing block of the `project-manager` skill. Then
+stop. Otherwise, review as below.
+
 ## Authority
 
 Read the local `CLAUDE.md` and the project documents it requires before delivery.
@@ -164,7 +173,8 @@ do not post a current PASS for the old version.
 
 Write a fresh body file in an allowed temporary directory. Begin with exactly
 `**Verdict: PASS**` or `**Verdict: FAIL**`. Include verification commands,
-environment, results, approved exceptions, and unverified limitations. Put
+environment, results, approved exceptions, and unverified limitations. Name
+the reviewer model where the host exposes it. Put
 non-blocking notes in their own section after the blocking findings. When the
 local contract assigns the full `$VERIFY_CMD` to the lead after the review,
 name it in a section "Pending for the lead". End with

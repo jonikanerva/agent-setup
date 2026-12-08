@@ -5,6 +5,9 @@ Stack profiles must use the STACK-<NAME>.md file name, contain sections 0-15
 in order, and define the five command rows. The README profile table must
 list exactly the profiles in stacks/.
 
+Role files pin the models in the constants below. Both project-manager skills
+hold the same routing block. Copied contracts hold no model id.
+
 Shared user-only skills in global/skills/ serve both hosts. Their names must
 not collide with the template skills, and their metadata must stay
 host-neutral.
@@ -38,6 +41,8 @@ REVIEW_MODEL = "gpt-6.2-astra"
 EFFORT = "high"
 BUILD_ROLES = ("architect", "devils-advocate", "lead-dev", "ux-guardian")
 REVIEW_ROLE = "qa-enforcer"
+ROUTING_MARKER = "## Cross-provider routing"
+MODEL_ID = re.compile(r"\bclaude-[a-z]+-\d+(?:-\d+)?\b|\bgpt-\d+(?:\.\d+)?(?:-[a-z]+)?\b")
 
 
 def require(condition, message):
@@ -163,6 +168,40 @@ def settings(text):
                 shell_syntax(hook["command"], f"settings: {event}")
 
 
+def routing(root):
+    """Check the routing block and keep model ids out of copied contracts."""
+    blocks = []
+    for host in (".claude", ".agents"):
+        relative = f"template/{host}/skills/project-manager/SKILL.md"
+        found = re.findall(r"<!-- routing:start -->\n(.*?)\n<!-- routing:end -->", read(root, relative), re.S)
+        require(len(found) == 1, f"{relative}: expected one routing block")
+        blocks.append(found[0])
+    require(blocks[0] == blocks[1], "project-manager skills: routing blocks differ")
+    rows = {}
+    for line in blocks[0].splitlines()[2:]:
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        require(len(cells) == 5, "routing block: expected five columns")
+        for role in re.findall(r"`([a-z-]+)`", cells[1]):
+            rows[role] = tuple(cells[2:])
+    build = ("`claudeAgent`", f"`{BUILD_MODEL}`", f"`effort: {EFFORT}`")
+    review = ("`codex`", f"`{REVIEW_MODEL}`", f"`reasoningEffort: {EFFORT}`")
+    expected = {role: build for role in BUILD_ROLES} | {REVIEW_ROLE: review}
+    require(rows == expected, "routing block: roles or targets differ from the constants")
+    # Copied contracts never update implicitly, so they must hold no model id.
+    for relative in ("template/DOCTRINE.md", "template/CLAUDE.md", "template/AGENTS.md",
+                     "template/VISION.md", *(str(path.relative_to(root)) for path in
+                                             sorted((root / "stacks").glob("*.md")))):
+        for found in MODEL_ID.findall(read(root, relative)):
+            raise ValueError(f"{relative}: model id {found} belongs in the routing block")
+    # A stale literal elsewhere in the template or README is a missed update.
+    paths = [root / "README.md", *(path for path in sorted((root / "template").rglob("*"))
+                                   if path.is_file() and path.suffix in (".md", ".toml"))]
+    for path in paths:
+        for found in MODEL_ID.findall(path.read_text(encoding="utf-8")):
+            require(found in (BUILD_MODEL, REVIEW_MODEL),
+                    f"{path.relative_to(root)}: model id {found} differs from the constants")
+
+
 def validate(root):
     for relative in ("README.md", "AGENTS.md", "CLAUDE.md", "template/DOCTRINE.md",
                      "template/VISION.md", "template/.github/pull_request_template.md",
@@ -171,6 +210,9 @@ def validate(root):
     for host in ("CLAUDE", "AGENTS"):
         text = read(root, f"template/{host}.md")
         require("DOCTRINE.md" in text, f"template/{host}.md: missing shared doctrine reference")
+        # The Claude codereview skill reads this heading as the adoption marker.
+        require(re.search(r"^" + re.escape(ROUTING_MARKER) + r"$", text, re.M) is not None,
+                f"template/{host}.md: missing routing marker {ROUTING_MARKER!r}")
 
     settings(read(root, "template/.claude/settings.json"))
     for script in (root / "bin").glob("*.sh"):
@@ -270,6 +312,7 @@ def validate(root):
     require(listed == actual,
             f"README.md: profile table mismatch; missing={sorted(actual - listed)}, "
             f"unexpected={sorted(listed - actual)}")
+    routing(root)
 
 
 if __name__ == "__main__":

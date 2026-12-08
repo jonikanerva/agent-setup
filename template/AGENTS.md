@@ -35,12 +35,24 @@ Use native Codex subagents when delegation helps. Available roles are
 Assign owned files and expected evidence. Keep the reviewer separate from
 implementation. Do not start another Codex CLI process to simulate a subagent.
 
-For the independent review that `DOCTRINE.md` P9 requires, use `$codereview`
-with `qa_enforcer` in a separate context.
-Give the reviewer criteria and raw evidence, not instructions to confirm the
+For the independent review that `DOCTRINE.md` P9 requires, start the review
+on the review model as the `project-manager` skill states. The reviewer runs
+`$codereview` in a separate context. Give the reviewer criteria and raw evidence, not instructions to confirm the
 implementer's conclusion. The review includes the derivation of the
 acceptance criteria and assumptions. Wait for required results and verify the
 integrated work.
+
+## Cross-provider routing
+
+This project routes roles across providers. The `project-manager` skill
+holds the routing block, which states the model of each role.
+Implementation, architecture, and design run on the build model. Code review
+runs on the review model in a separate context. In T3 Code, the lead starts
+a role of the other provider with `delegate_task`. Without T3 Code, a stage
+that needs the other provider stays pending, and the lead gives the owner a
+handoff. Never substitute a model unless the owner grants an exception for
+the task. A delegated child loads the contract of its own host, so the
+project keeps both `CLAUDE.md` and `AGENTS.md` and both host trees.
 
 ## Verification and release
 

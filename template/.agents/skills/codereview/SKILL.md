@@ -7,8 +7,9 @@ description: Independently review a PR, its acceptance criteria, and verificatio
 
 Review the complete change and the adequacy of its evidence. You must not have
 implemented the change. Run this skill in a separate
-`qa_enforcer` subagent context. If invoked by the implementer, delegate it;
-do not perform self-review.
+`qa_enforcer` subagent context. A review thread that the lead started with
+`delegate_task` for this review is such a context; execute the review there.
+If invoked by the implementer, delegate it; do not perform self-review.
 Never edit product or governance files, commit implementation changes, push,
 or merge the PR. A local synthetic integration commit used only for verification
 is permitted in the isolated checkout; never publish it. Scratch files
@@ -159,7 +160,8 @@ do not post a current PASS for the old version.
 
 Write a fresh body file in an allowed temporary directory. Begin with exactly
 `**Verdict: PASS**` or `**Verdict: FAIL**`. Include verification commands,
-environment, results, approved exceptions, and unverified limitations. Put
+environment, results, approved exceptions, and unverified limitations. Name
+the reviewer model where the host exposes it. Put
 non-blocking notes in their own section after the blocking findings. When the
 local contract assigns the full `$VERIFY_CMD` to the lead after the review,
 name it in a section "Pending for the lead". End with

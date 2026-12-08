@@ -422,6 +422,13 @@ Ask before acting on:
   policy, such as an established retention rule.
 - An unresolved material requirement conflict or risk outside delegated authority.
 
+An adopted routing block authorises the dispatch of delivery roles to the
+agent providers that it names and that the owner configured in the host.
+Such a dispatch sends only the project material that the role needs. It is
+not a new external provider or a new external data transfer. Any other
+transfer, another destination, and cost beyond the existing limits still
+need the owner's decision.
+
 Compatible, tested data migrations may proceed when recovery is demonstrated.
 Ordinary library changes and P7 dependency updates may proceed after P2 review.
 Do not change repository protections, weaken tool permissions, bypass hooks, or
