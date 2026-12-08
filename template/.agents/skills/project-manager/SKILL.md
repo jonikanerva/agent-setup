@@ -44,7 +44,9 @@ State the risk class of each changed surface and the expected size of the
 slice: the files that it touches and the review rounds. The local
 `DOCTRINE.md` states the classes and when a slice that grows stops for an
 owner decision. Time, machine resources, and review rounds are costs. Prefer
-the solution that is cheaper to build and verify.
+the solution that is cheaper to build and verify. Split a high-class issue
+with more than one independent risk into separate PRs when each part can
+merge alone. State the split in the size estimate.
 
 Trace derived criteria to the original task and source evidence. For provisional
 work, prefer interpretations that add the fewest unsupported product rules and
@@ -106,9 +108,11 @@ the PR, head, and base where they exist, the limits, and the expected
 reply. For example:
 
 - Review: "You are the independent reviewer in a separate context. Run
-  `$codereview` on PR <URL>. Original task: <request or issue URL>. Round
-  <R>. Do not edit, push, or merge. Reply with the verdict, the reviewer
-  model, the reviewed head and base, and the review URL."
+  `$codereview` on PR <URL>. Original task: <request or issue URL>. Binding
+  decisions and accepted edge cases: <issue or PR URL>. Round <R>. Report all
+  findings in this round. Do not edit, push, or merge. Reply with the
+  verdict, the reviewer model, the reviewed head and base, and the review
+  URL."
 - Implementation: "You are a contributor in the `lead-dev` role
   (`.claude/agents/lead-dev.md`). Apply `/implement` for <scope, criteria,
   owned files>. Do not merge. Reply with the PR URL, head, base, and
@@ -141,7 +145,10 @@ Required automated checks still apply to small changes.
 Give contributors the goal, scope, owned files, constraints, and expected
 evidence. Tell concurrent writers they share the repository. Use isolated
 checkouts or disjoint ownership. Wait for required results. Integrate changes
-and verify the whole; approval of parts is insufficient.
+and verify the whole; approval of parts is insufficient. When the
+implementation workflow requires a design note, confirm the note, or have
+`architect` check it. Then continue the implementer with the confirmed note
+in its brief.
 
 `lead_dev` applies `$implement` for the implementation-to-PR work. A useful structural correction is allowed within the agreed
 product scope. Unrelated cleanup and speculative features are not.
@@ -159,11 +166,16 @@ For a low-risk change that needs no independent review, the lead verifies the
 result and records why this path applies. The remaining acceptance checks
 still apply; mark independent review not required with that reason.
 
-Give the reviewer the original task and source evidence as well as the derived
-criteria. It checks their agreement, the actual diff, integration, test adequacy,
-and exceptions. Do not hand it the implementer's desired verdict. Do not review
-your own material change. If no independent context is available, report the
-missing review and keep acceptance pending.
+Before the first review, record the binding decisions and the accepted edge
+cases in the issue, or in the PR when no issue exists. Accept an edge case
+only where the local `DOCTRINE.md` permits it: by default, a failure in a
+light-class part outside the ordinary path. Give the reviewer the original
+task and source evidence, the derived criteria, the binding decisions, and the
+accepted edge cases. Tell it to report all findings in one round. It checks
+their agreement, the actual diff, integration, test adequacy, and exceptions.
+Do not hand it the implementer's desired verdict. Do not review your own
+material change. If no independent context is available, report the missing
+review and keep acceptance pending.
 
 Send blocking findings and non-blocking notes to the implementer, except a
 line that the local `DOCTRINE.md` lets the review record as an accepted edge
@@ -173,6 +185,13 @@ lead checks itself. By default, the lead has findings fixed and checks the
 delta itself. A new review round is only for a fix of a defect in behaviour,
 privacy, or data, or of a blocking finding in a high-class part. It covers
 the changed part.
+A fix brief describes the finding and the required outcome. Do not prescribe
+a new behaviour rule that you have not checked against the code and the
+criteria. Ask the implementer to propose the rule, and confirm it before the
+fix. When a rule of yours caused a FAIL, narrow or withdraw the rule instead
+of adding guards for it. When the same class of finding appears in a second
+PR of a batch, propose a standing rule for the project's `STACK.md` to the
+owner instead of deciding the class in each PR.
 The local `DOCTRINE.md` also states how many review rounds are allowed before
 the lead stops and asks the owner. By default, the lead stops before a third
 round. Repeated failure needs diagnosis or a different approach, not more
