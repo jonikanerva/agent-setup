@@ -106,6 +106,7 @@ Prefer a mechanical check to a prose rule (`DOCTRINE.md` P3). When you add an en
 - `<the banned debug-output calls>`. Enforced by: `<lint rule or review only>`.
 - `<framework patterns forbidden in new code>`. Enforced by: `<lint rule, test, or review only>`.
 - `<implicit timezone conversion, mixing instants/calendar values/durations, and manual UTC-offset arithmetic — see §10>`. Enforced by: `<lint rule, test, or review only>`.
+- Hidden retries, unbounded timeouts, and uncontrolled randomness, clock, or live network access in tests. Enforced by: `<lint rule, test, or review only>`.
 - `<…>`. Enforced by: `<…>`.
 
 ---

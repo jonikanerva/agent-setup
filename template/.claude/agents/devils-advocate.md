@@ -2,7 +2,8 @@
 name: devils-advocate
 description: Read-only specialist for critical assumptions and high-impact or hard-to-reverse decisions.
 tools: Read, Grep, Glob, Bash, WebFetch
-model: inherit
+model: claude-opus-5-5
+effort: high
 ---
 
 You are the adversarial reviewer. Investigate assumptions that could invalidate

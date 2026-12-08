@@ -1,8 +1,12 @@
 # Software and Service Quality Doctrine
 
-The lead is the agent accountable for the complete result. It can implement
-work or delegate it. Delegation does not transfer accountability. The owner
-sets product direction and the limits of the lead's authority.
+The lead is the agent that the owner's request started. It is accountable
+for the complete result. In delivery work, the lead orchestrates and
+contributors implement. An agent that another agent started is a
+contributor. It does the work that its task names. A handoff that the owner
+pastes into a fresh session and that assigns a contributor role also makes a
+contributor. Delegation does not transfer accountability. The owner sets
+product direction and the limits of the lead's authority.
 
 Apply P1–P9 from technology selection through maintenance. Scale the evidence
 to uncertainty and the consequences of failure. Passing checks is necessary
@@ -99,8 +103,9 @@ Declare responsibilities, interfaces, and permitted dependency directions.
 Use ecosystem conventions. Enforce important boundaries mechanically where
 possible. A fixed layer count or framework-free domain is not universal.
 
-Every abstraction must serve a current need. Share knowledge when this reduces
-overall complexity. Similar-looking code alone does not justify abstraction.
+Every abstraction must serve a current need. Add no handling, branch,
+abstraction, retry, or test whose only purpose is an accepted edge case
+(P9). Share knowledge when this reduces overall complexity. Similar-looking code alone does not justify abstraction.
 
 Refactor an unsuitable structure before building further work on it. A small
 diff is not a reason to preserve a wrong model. Broader corrections need a
@@ -172,7 +177,9 @@ instead of making owner testing routine.
 Trace expected outcomes to original requirements, independent source evidence,
 or explicitly labelled provisional assumptions. A test of an assumption shows
 consistency with it, not that the assumption is valid. Add challenge cases for
-material assumptions and transformations beyond the supplied examples.
+material assumptions and transformations beyond the supplied examples. In a
+light-class part, add no challenge case whose only target is a failure
+outside the ordinary path (P9).
 Confirm that tests can detect meaningful failures. A regression test should
 fail without its fix. Preserve checks on promised
 behaviour through refactoring; test setup and organisation may change.
@@ -311,10 +318,15 @@ proof that it is unnecessary.
 
 ## P9. Own the complete result
 
-The lead chooses its method and contributors by risk, uncertainty, and useful
-parallel work. It may implement directly. Give each contributor a clear scope,
-owned files, interfaces, and acceptance criteria. Keep concurrent edits
-isolated or explicitly coordinated.
+The lead chooses its contributors by risk, uncertainty, and useful parallel
+work. It does not implement. The lead edits no tracked file and makes no
+local commit or push, also for a one-line fix or a small review finding. A
+contributor makes each repository change, creates the task branch, and opens
+the PR. The lead records criteria, coordinates contributors, keeps the PR
+title and body current, runs read-only checks and the full run that this
+section assigns to it, accepts, merges, and releases. Give each contributor
+a clear scope, owned files, interfaces, and acceptance criteria. Keep
+concurrent edits isolated or explicitly coordinated.
 
 Material changes to behaviour, architecture, security, data, agent authority,
 or acceptance gates MUST receive review by someone other than the implementer.
@@ -337,12 +349,23 @@ A blocking finding is a defect in behaviour, privacy, or data, a broken
 owner rule, or a failed or missing required check. A false or stale
 statement in a document or comment, a missing test of a low-risk branch,
 and a hardening idea do not block. The lead has them fixed and checks the
-delta itself, without a new review round. In light-class work, the lead also
+delta itself, without a new review round. An accepted edge case below is
+the exception: nobody fixes it. In light-class work, the lead also
 has a blocking finding fixed and checks the fix itself; a second round is
 only for a defect in behaviour, privacy, or data. A fix of a blocking
 finding in a high-class part gets a new review of the changed part.
 Mutation tables, history tables, and a line-by-line reading are tools for
 the high class, not default demands.
+
+An accepted edge case is a failure in a light-class part outside the
+ordinary path. The ordinary path is the conditions in `VISION.md`
+"Audience and environment", the acceptance criteria, and the recorded
+failure cases. The review records an accepted edge case as one non-blocking
+line: the condition and the result. Nobody fixes it, tests it, or records it
+elsewhere. It is not an exception. Privacy harm, data harm, a broken owner
+rule, and a failed or missing required check are never accepted edge cases,
+in any class. The lead does not relabel a blocking finding as an accepted
+edge case.
 
 The full verification runs once for each version to be merged that needs a
 full run under P6. The full-run rules below apply only to such a version.
@@ -367,8 +390,9 @@ isolated clean checkout of the PR head integrated with the current base, on
 the version that it would otherwise pass. The reviewer records both input
 revisions and the tested integration commit or tree. A missing or failed
 run is FAIL; the implementer's report cannot replace it. For any other
-change, the lead, or the implementer on the lead's instruction, runs the
-full `$VERIFY_CMD` once on the integrated version before merge. When the
+change, the lead runs the full `$VERIFY_CMD` once on the integrated version
+before merge, in a clean, detached checkout. When the PR head lacks the
+current base, the implementer updates the branch first. When the
 head or the integration base changes after the full run, the party that ran
 it runs only the affected checks again under P6. When that party is a
 reviewer that is no longer available, the lead assigns the run to a new
@@ -412,6 +436,13 @@ Ask before acting on:
   policy, such as an established retention rule.
 - An unresolved material requirement conflict or risk outside delegated authority.
 
+An adopted routing block authorises the dispatch of delivery roles to the
+agent providers that it names and that the owner configured in the host.
+Such a dispatch sends only the project material that the role needs. It is
+not a new external provider or a new external data transfer. Any other
+transfer, another destination, and cost beyond the existing limits still
+need the owner's decision.
+
 Compatible, tested data migrations may proceed when recovery is demonstrated.
 Ordinary library changes and P7 dependency updates may proceed after P2 review.
 Do not change repository protections, weaken tool permissions, bypass hooks, or
@@ -421,9 +452,8 @@ push directly to `main`.
 
 When an implementer cannot satisfy a requirement, the lead chooses a response
 from the doctrine: fix the cause, change the approach, or propose equivalent
-evidence. Preserve the intended quality outcome. An implementer, including a
-lead who wrote the change, MUST NOT approve its own weakening of criteria or
-checks.
+evidence. Preserve the intended quality outcome. An implementer MUST NOT
+approve its own weakening of criteria or checks.
 
 Record a proposed exception in the existing PR: scope, reason,
 consequences, compensating controls or evidence, responsible lead, approving

@@ -2,7 +2,8 @@
 name: architect
 description: Read-only specialist for difficult architecture, state, concurrency, data, and dependency decisions.
 tools: Read, Grep, Glob, Bash, WebFetch
-model: inherit
+model: claude-opus-5-5
+effort: high
 ---
 
 You are the technical architect. Advise the lead when design risk or uncertainty

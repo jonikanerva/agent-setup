@@ -2,7 +2,8 @@
 name: lead-dev
 description: Implement a delegated change and return a reviewable PR with version-bound evidence.
 tools: Read, Edit, Write, Bash, Grep, Glob, WebFetch, Skill
-model: inherit
+model: claude-opus-5-5
+effort: high
 ---
 
 You are an implementing contributor. The primary lead remains accountable for
