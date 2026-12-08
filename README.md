@@ -85,6 +85,19 @@ Codex uses [custom agents and subagents](https://learn.chatgpt.com/docs/agent-co
 [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
 The lead starts an independent `qa_enforcer` to run `$codereview`.
 
+Each role has a fixed model:
+
+| Role                                                      | Model             | Effort |
+| --------------------------------------------------------- | ----------------- | ------ |
+| `lead-dev`, `architect`, `ux-guardian`, `devils-advocate` | `claude-opus-5-5` | `high` |
+| `qa-enforcer`                                             | `gpt-6.2-astra`   | `high` |
+
+The Claude role files pin the Opus roles. The Codex `qa-enforcer` file pins
+the review model. A host cannot pin a model of the other provider, so the
+other role files keep the session model. `bin/check-static.py` holds the
+model ids as constants. To change a model, edit the constants, run the
+check, and correct each file that it names.
+
 Both hosts implement the same decision boundaries and evidence requirements.
 Their tool syntax and orchestration remain explicit and separate.
 

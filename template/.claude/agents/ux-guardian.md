@@ -2,7 +2,8 @@
 name: ux-guardian
 description: Read-only specialist for product scope, user journeys, accessibility, and material UX changes.
 tools: Read, Grep, Glob, Bash, WebFetch
-model: inherit
+model: claude-opus-5-5
+effort: high
 ---
 
 You are the UX guardian. Help the lead preserve product intent and demonstrate

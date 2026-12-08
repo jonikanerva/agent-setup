@@ -30,6 +30,14 @@ ROLES = ("architect", "devils-advocate", "lead-dev", "qa-enforcer", "ux-guardian
 SKILLS = ("project-manager", "implement", "codereview")
 GLOBAL_SKILLS = ("plan-together",)
 COMMANDS = ("FORMAT_CMD", "LINT_CMD", "BUILD_CMD", "TEST_CMD", "VERIFY_CMD")
+# Model routing. Implementation, architecture, and design roles run on the
+# build model. Code review runs on the review model. A model change edits
+# these constants; the check then names each file that still differs.
+BUILD_MODEL = "claude-opus-5-5"
+REVIEW_MODEL = "gpt-6.2-astra"
+EFFORT = "high"
+BUILD_ROLES = ("architect", "devils-advocate", "lead-dev", "ux-guardian")
+REVIEW_ROLE = "qa-enforcer"
 
 
 def require(condition, message):
@@ -195,8 +203,16 @@ def validate(root):
         relative = f"template/.claude/agents/{role}.md"
         fields = metadata(read(root, relative), relative, role,
                           {"name", "description", "tools", "disallowed-tools", "model",
-                           "skills", "background", "memory"})
+                           "effort", "skills", "background", "memory"})
         string(fields.get("tools"), f"{relative}: tools")
+        # Claude cannot start the review model. Its reviewer inherits the
+        # session model and serves only projects without the routing marker.
+        if role in BUILD_ROLES:
+            require(fields.get("model") == BUILD_MODEL, f"{relative}: model must be {BUILD_MODEL}")
+            require(fields.get("effort") == EFFORT, f"{relative}: effort must be {EFFORT}")
+        else:
+            require(fields.get("model") == "inherit", f"{relative}: model must be inherit")
+            require("effort" not in fields, f"{relative}: unexpected effort")
         relative = f"template/.codex/agents/{role}.toml"
         data = tomllib.loads(read(root, relative))
         allowed = {"name", "description", "sandbox_mode", "developer_instructions",
@@ -209,6 +225,15 @@ def validate(root):
                 f"{relative}: unsupported sandbox_mode")
         if role in ("architect", "devils-advocate", "ux-guardian"):
             require(data.get("sandbox_mode") == "read-only", f"{relative}: review role must be read-only")
+        # Codex cannot start the build model. Its build roles run on the
+        # session model and serve only as the plain-Codex path.
+        if role == REVIEW_ROLE:
+            require(data.get("model") == REVIEW_MODEL, f"{relative}: model must be {REVIEW_MODEL}")
+            require(data.get("model_reasoning_effort") == EFFORT,
+                    f"{relative}: model_reasoning_effort must be {EFFORT}")
+        else:
+            require("model" not in data and "model_reasoning_effort" not in data,
+                    f"{relative}: unexpected model pin")
     for host in (".claude", ".agents"):
         for skill in SKILLS:
             relative = f"template/{host}/skills/{skill}/SKILL.md"
