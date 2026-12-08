@@ -276,6 +276,8 @@ settings as part of a delivery task.
 
 Profiles are starting points, not universal product restrictions. Review
 versions and fit at adoption. Concrete technology belongs only in `STACK.md`.
+Each profile ends every reject-list entry with how it is enforced: a compiler
+setting, a named lint rule, a test, or `review only`.
 Each profile maps applicable doctrine requirements to evidence and defines
 release and recovery responsibilities.
 

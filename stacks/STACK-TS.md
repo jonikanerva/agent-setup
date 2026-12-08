@@ -122,20 +122,22 @@ Prefer supported platform capabilities. New dependencies need a PR rationale for
 
 ## 7. Stack-specific reject-list additions
 
-- `any` (explicit or implicit via `@typescript-eslint/no-explicit-any`) without an inline `// reason: ...` justification.
-- `as` casts that bypass type checking — use `satisfies` or a runtime guard.
-- `// @ts-ignore` / `// @ts-expect-error` without an inline explanation that names the underlying constraint.
-- `moment` / `moment.js` in new code — use supported platform APIs or an approved time library.
-- Treating local calendar values as UTC instants without their required calendar/zone, or manual UTC-offset arithmetic (see §10).
-- Host-local `Date` arithmetic for zoned calendar rules; parsing a local-format string as an instant without a declared timezone.
-- Full-import of `lodash` (`import _ from 'lodash'`) — import single functions only, or use the standard library equivalent.
-- Raw `fetch` without zod-validated response parsing for any external network call.
-- `console.log` / `console.warn` / `console.error` in shipped code — use the `pino` logger.
-- Default exports for non-component, non-route modules — prefer named exports for tree-shakability and refactor safety.
-- `useEffect` with empty dependency arrays for data fetching — use TanStack Query.
-- Class-based React components — function components only.
-- Redux, MobX, Recoil, Jotai unless `Section 6 → Approved Dependencies` explicitly authorises them.
-- `process.env.X` reads outside a single `env.ts` module that validates with zod and re-exports a typed constant.
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+
+- `any` (explicit or implicit via `@typescript-eslint/no-explicit-any`) without an inline `// reason: ...` justification. Enforced by: `@typescript-eslint/no-explicit-any` (in `strict-type-checked`) for explicit `any`; tsc `noImplicitAny` (part of `strict`) for implicit `any`. The inline reason is review only.
+- `as` casts that bypass type checking — use `satisfies` or a runtime guard. Enforced by: `@typescript-eslint/consistent-type-assertions` with `assertionStyle: "never"`. This rule is not in `strict-type-checked`, so the project turns it on.
+- `// @ts-ignore` / `// @ts-expect-error` without an inline explanation that names the underlying constraint. Enforced by: `@typescript-eslint/ban-ts-comment` (in `strict-type-checked`). It bans `@ts-ignore` and requires a description of at least 10 characters on `@ts-expect-error`. Whether the description names the constraint is review only.
+- `moment` / `moment.js` in new code — use supported platform APIs or an approved time library. Enforced by: ESLint `no-restricted-imports` with `moment` listed.
+- Treating local calendar values as UTC instants without their required calendar/zone, or manual UTC-offset arithmetic (see §10). Enforced by: review only.
+- Host-local `Date` arithmetic for zoned calendar rules; parsing a local-format string as an instant without a declared timezone. Enforced by: review only.
+- Full-import of `lodash` (`import _ from 'lodash'`) — import single functions only, or use the standard library equivalent. Enforced by: ESLint `no-restricted-imports` for the `lodash` default import.
+- Raw `fetch` without zod-validated response parsing for any external network call. Enforced by: review only.
+- `console.log` / `console.warn` / `console.error` in shipped code — use the `pino` logger. Enforced by: ESLint `no-console`. The choice of `pino` is review only.
+- Default exports for non-component, non-route modules — prefer named exports for tree-shakability and refactor safety. Enforced by: review only.
+- `useEffect` with empty dependency arrays for data fetching — use TanStack Query. Enforced by: review only.
+- Class-based React components — function components only. Enforced by: review only.
+- Redux, MobX, Recoil, Jotai unless `Section 6 → Approved Dependencies` explicitly authorises them. Enforced by: ESLint `no-restricted-imports` for those packages.
+- `process.env.X` reads outside a single `env.ts` module that validates with zod and re-exports a typed constant. Enforced by: ESLint `no-restricted-properties` on `process.env`, with an override that allows `env.ts`. Validation with zod in `env.ts` is review only.
 
 ---
 

@@ -98,13 +98,15 @@ Prefer supported platform capabilities. Record each added dependency's need, pro
 
 ## 7. Stack-specific reject-list additions
 
-Hard rules for this stack; the code-review workflow checks applicable entries:
+Hard rules for this stack; the code-review workflow checks applicable entries. End each entry with `Enforced by:` and the mechanism: a compiler or type-checker setting, a named lint rule, a test, or `review only`. Name only a mechanism that exists in this stack's tools; when unsure, write `review only`. When an entry has several parts, mark each part.
 
-- `<the type / concurrency escape hatches that are banned without an inline justification naming the underlying-API constraint>`
-- `<the banned debug-output calls>`
-- `<framework patterns forbidden in new code>`
-- `<implicit timezone conversion, mixing instants/calendar values/durations, and manual UTC-offset arithmetic — see §10>`
-- `<…>`
+Prefer a mechanical check to a prose rule (`DOCTRINE.md` P3). When you add an entry, add its check in the same change. Use `review only` when no practical check exists, and record the entry as an enforcement gap in §14. A mechanism named here must be enabled in the project's checks (§3, §14). A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+
+- `<the type / concurrency escape hatches that are banned without an inline justification naming the underlying-API constraint>`. Enforced by: `<lint rule, compiler setting, or review only>`.
+- `<the banned debug-output calls>`. Enforced by: `<lint rule or review only>`.
+- `<framework patterns forbidden in new code>`. Enforced by: `<lint rule, test, or review only>`.
+- `<implicit timezone conversion, mixing instants/calendar values/durations, and manual UTC-offset arithmetic — see §10>`. Enforced by: `<lint rule, test, or review only>`.
+- `<…>`. Enforced by: `<…>`.
 
 ---
 

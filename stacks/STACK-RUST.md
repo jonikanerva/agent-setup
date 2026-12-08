@@ -436,22 +436,24 @@ they address a named risk. Their versions belong in the adopting tool pins.
 
 ## 7. Stack-specific reject-list additions
 
-- First-party unsafe code outside a reviewed §13 exception.
-- Production unwrap, expect, panic, todo, or unimplemented paths used for ordinary failures; unchecked indexing or arithmetic that can violate accepted input bounds.
-- Lint suppression without a narrow reason; changing checks only to obtain a pass.
-- Bare `String`, `Uuid`, or integer entity IDs across crate or API boundaries; use one newtype per entity. Binary floating-point values for exact quantities.
-- Deserialization that bypasses domain invariants; unchecked wire-to-domain casts, silent loss of precision, or default facts without requirements.
-- TypeScript any, double casts, or ts-ignore/ts-expect-error used to bypass required validation. A justified compiler limitation needs a precise reason and review.
-- Raw API fetches or handwritten duplicate wire contracts outside the API-client boundary; manual edits to generated artifacts.
-- Broad untyped domain error signatures that erase required error handling; anyhow may be used for startup/tooling context, not as the domain error model.
-- println, eprintln, or dbg in shipped server paths; public diagnostics containing secrets, personal data, or whole payloads. Export tools write to an explicit file path.
-- Ambient time, environment, filesystem, or random access in domain logic; unvalidated configuration scattered across modules.
-- Unbounded queues, retries, response bodies, or concurrency; outbound/database operations without defined deadlines.
-- Blocking I/O or heavy CPU work on async request execution paths; synchronous lock guards across await; unowned spawned tasks or silently discarded errors/futures.
-- Unbound SQL interpolation or unchecked SQL safety assertions.
-- Two rustls crypto providers in one binary, for example SQLx `tls-rustls-ring-webpki` together with reqwest `rustls` (aws-lc-rs). rustls panics when a certificate verifier is built without an explicit provider, so `sslmode=verify-ca` or `verify-full` stops the process. Check `cargo tree -i ring` and `cargo tree -i aws-lc-rs` after a TLS feature change.
-- useEffect for server-data fetching, duplicate global query stores without need, or auth-scoped cache reuse across users/tenants.
-- Host-local timezone arithmetic, invented instants for date-only values, or manual UTC-offset calculations (§10).
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+
+- First-party unsafe code outside a reviewed §13 exception. Enforced by: rustc `unsafe_code = "forbid"` (§1 lint block).
+- Production unwrap, expect, panic, todo, or unimplemented paths used for ordinary failures; unchecked indexing or arithmetic that can violate accepted input bounds. Enforced by: Clippy `unwrap_used`, `expect_used`, `panic`, `todo`, and `unimplemented` (§1 lint block). Clippy `indexing_slicing` and `arithmetic_side_effects` exist but are not in the §1 block, so unchecked indexing and arithmetic are review only.
+- Lint suppression without a narrow reason; changing checks only to obtain a pass. Enforced by: Clippy `allow_attributes` and `allow_attributes_without_reason`, and rustc `unfulfilled_lint_expectations` (§1 lint block). Changing checks only to obtain a pass is review only.
+- Bare `String`, `Uuid`, or integer entity IDs across crate or API boundaries; use one newtype per entity. Binary floating-point values for exact quantities. Enforced by: review only.
+- Deserialization that bypasses domain invariants; unchecked wire-to-domain casts, silent loss of precision, or default facts without requirements. Enforced by: review only.
+- TypeScript any, double casts, or ts-ignore/ts-expect-error used to bypass required validation. A justified compiler limitation needs a precise reason and review. Enforced by: Oxlint `typescript/no-explicit-any`, `typescript/consistent-type-assertions`, and `typescript/ban-ts-comment`, each turned on in the Oxlint config.
+- Raw API fetches or handwritten duplicate wire contracts outside the API-client boundary; manual edits to generated artifacts. Enforced by: Oxlint `no-restricted-globals` for `fetch` outside the API-client package, and the `contract:check` drift check (§3 `verify`) for manual edits to generated files. Duplicate handwritten wire contracts are review only.
+- Broad untyped domain error signatures that erase required error handling; anyhow may be used for startup/tooling context, not as the domain error model. Enforced by: review only. Clippy `disallowed_types` can ban `anyhow` in domain crates.
+- println, eprintln, or dbg in shipped server paths; public diagnostics containing secrets, personal data, or whole payloads. Export tools write to an explicit file path. Enforced by: Clippy `print_stdout`, `print_stderr`, and `dbg_macro` (§1 lint block). Diagnostics that contain secrets or payloads are review only.
+- Ambient time, environment, filesystem, or random access in domain logic; unvalidated configuration scattered across modules. Enforced by: Clippy `disallowed_methods` for named calls such as `std::time::SystemTime::now`, in the `clippy.toml` of each domain crate. Scattered configuration is review only.
+- Unbounded queues, retries, response bodies, or concurrency; outbound/database operations without defined deadlines. Enforced by: review only. Clippy `disallowed_methods` can ban a named constructor such as `tokio::sync::mpsc::unbounded_channel`.
+- Blocking I/O or heavy CPU work on async request execution paths; synchronous lock guards across await; unowned spawned tasks or silently discarded errors/futures. Enforced by: Clippy `await_holding_lock` for lock guards across await, rustc `unused_must_use` and Clippy `let_underscore_must_use` and `let_underscore_future` for discarded errors and futures, and Clippy `disallowed_methods` for named blocking calls such as `std::thread::sleep`. Heavy CPU work and unowned spawned tasks are review only.
+- Unbound SQL interpolation or unchecked SQL safety assertions. Enforced by: review only.
+- Two rustls crypto providers in one binary, for example SQLx `tls-rustls-ring-webpki` together with reqwest `rustls` (aws-lc-rs). rustls panics when a certificate verifier is built without an explicit provider, so `sslmode=verify-ca` or `verify-full` stops the process. Check `cargo tree -i ring` and `cargo tree -i aws-lc-rs` after a TLS feature change. Enforced by: review only. The entry names the `cargo tree` check to run after a TLS feature change.
+- useEffect for server-data fetching, duplicate global query stores without need, or auth-scoped cache reuse across users/tenants. Enforced by: review only.
+- Host-local timezone arithmetic, invented instants for date-only values, or manual UTC-offset calculations (§10). Enforced by: review only.
 
 Scope tests and tooling according to their contracts. Supported platform APIs
 and justified lossless operations do not need blanket bans. New frontend

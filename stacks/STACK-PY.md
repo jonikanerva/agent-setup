@@ -171,21 +171,23 @@ New runtime entries require a `STACK.md` PR (or ADR) with rationale, owner, appr
 
 ## 7. Stack-specific reject-list additions
 
-- **Blocking the event loop:** synchronous `requests`, `open()`/file I/O, `time.sleep`, blocking device SDKs, or any CPU-bound loop called directly from a coroutine. Route blocking work through `hass.async_add_executor_job`.
-- **Creating your own `aiohttp.ClientSession`** — use `async_get_clientsession(hass)`.
-- **`typing.Any`** (explicit or implicit) without an inline `# reason: ...` justification; `cast()` that bypasses narrowing instead of a runtime guard or `TypedDict`.
-- **`# type: ignore`** without a specific code and inline reason naming the underlying constraint.
-- **Bare `except:` / `except Exception:` that swallows silently**, and `throw`-and-forget. Catch the upstream's specific exceptions and re-raise as the correct HA exception (`ConfigEntryNotReady`, `ConfigEntryAuthFailed`, `ConfigEntryError`, `UpdateFailed`, `HomeAssistantError`) — see §8 for the taxonomy.
-- **`print()`** anywhere in shipped code — use `_LOGGER`.
-- **Logging secrets/tokens/PII** at any level; logging raw upstream payloads.
-- **Module-level mutable global state** for per-entry data — use `entry.runtime_data` (typed).
-- **Rolling your own polling loop / `asyncio.create_task` for polling** — use `DataUpdateCoordinator`.
-- **Untyped `hass.data[DOMAIN]` dictionaries** for new code where `runtime_data` fits.
-- **YAML-only configuration** for a new integration — a UI config flow is required.
-- **`ObservableObject`-equivalent anti-patterns:** ad-hoc `is_loading` / `has_error` flags scattered across entities instead of deriving availability/state from the coordinator.
-- **Wildcard imports** (`from x import *`) and dependencies not listed + pinned in `manifest.json`.
-- **Naive `datetime` values used as instants**; use `dt_util.utcnow()` or an explicit timezone. Local calendar values require distinct types and declared conversion rules (see §10).
-- **Implicit conversion between local calendar values and instants, or manual UTC-offset arithmetic** — use `dt_util` and named timezone rules.
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+
+- **Blocking the event loop:** synchronous `requests`, `open()`/file I/O, `time.sleep`, blocking device SDKs, or any CPU-bound loop called directly from a coroutine. Route blocking work through `hass.async_add_executor_job`. Enforced by: Ruff `ASYNC210` (blocking HTTP call), `ASYNC230` (blocking `open`), and `ASYNC251` (`time.sleep`) in coroutines. Other blocking SDKs and CPU-bound loops are review only.
+- **Creating your own `aiohttp.ClientSession`** — use `async_get_clientsession(hass)`. Enforced by: review only.
+- **`typing.Any`** (explicit or implicit) without an inline `# reason: ...` justification; `cast()` that bypasses narrowing instead of a runtime guard or `TypedDict`. Enforced by: mypy `disallow_any_explicit` (§1) and Ruff `ANN401` for `Any` in signatures. `cast()` that bypasses narrowing and the inline reason are review only.
+- **`# type: ignore`** without a specific code and inline reason naming the underlying constraint. Enforced by: Ruff `PGH003` (blanket ignore), the mypy error code `ignore-without-code`, and mypy `warn_unused_ignores` (part of `--strict`). The inline reason is review only.
+- **Bare `except:` / `except Exception:` that swallows silently**, and `throw`-and-forget. Catch the upstream's specific exceptions and re-raise as the correct HA exception (`ConfigEntryNotReady`, `ConfigEntryAuthFailed`, `ConfigEntryError`, `UpdateFailed`, `HomeAssistantError`) — see §8 for the taxonomy. Enforced by: Ruff `E722` (bare except), `BLE001` (blind except), and `S110` (try-except-pass). Re-raising as the correct HA exception is review only.
+- **`print()`** anywhere in shipped code — use `_LOGGER`. Enforced by: Ruff `T201`.
+- **Logging secrets/tokens/PII** at any level; logging raw upstream payloads. Enforced by: review only.
+- **Module-level mutable global state** for per-entry data — use `entry.runtime_data` (typed). Enforced by: review only. Ruff `PLW0603` flags only the `global` statement.
+- **Rolling your own polling loop / `asyncio.create_task` for polling** — use `DataUpdateCoordinator`. Enforced by: review only.
+- **Untyped `hass.data[DOMAIN]` dictionaries** for new code where `runtime_data` fits. Enforced by: review only.
+- **YAML-only configuration** for a new integration — a UI config flow is required. Enforced by: review only.
+- **`ObservableObject`-equivalent anti-patterns:** ad-hoc `is_loading` / `has_error` flags scattered across entities instead of deriving availability/state from the coordinator. Enforced by: review only.
+- **Wildcard imports** (`from x import *`) and dependencies not listed + pinned in `manifest.json`. Enforced by: Ruff `F403` for wildcard imports. Dependencies that are not listed and pinned in `manifest.json` are review only.
+- **Naive `datetime` values used as instants**; use `dt_util.utcnow()` or an explicit timezone. Local calendar values require distinct types and declared conversion rules (see §10). Enforced by: Ruff `DTZ001`, `DTZ003`, and `DTZ005` for naive construction. Other naive uses are review only.
+- **Implicit conversion between local calendar values and instants, or manual UTC-offset arithmetic** — use `dt_util` and named timezone rules. Enforced by: review only.
 
 ---
 
