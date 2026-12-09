@@ -33,7 +33,7 @@ Use AGENT_SETUP_HOME in temporary tests; never test against live user paths.
 
 Maintain the same authority and evidence rules in both host trees. Keep native
 syntax explicit: Claude Markdown agents and slash skills; Codex TOML agents
-and dollar-prefixed skills. In target projects, five specialists remain available, but the lead
+and dollar-prefixed skills. In target projects, three roles remain available, but the lead
 chooses the roster. The lead orchestrates and does not implement; a
 contributor makes each change. Material changes require a reviewer who did
 not implement them in a separate context. This lead rule covers target

@@ -15,7 +15,8 @@ changes use lightweight file checks and GitHub PRs; no local ADR is required.
 - A [stack profile](stacks/STACK-TEMPLATE.md) becomes the project's `STACK.md`.
 - [CLAUDE.md](template/CLAUDE.md) and [AGENTS.md](template/AGENTS.md) define
   host coordination, authority adoption, and Git practice.
-- Five optional specialist roles and three workflows support delivery.
+- Three roles and three workflows support delivery: an implementer, a
+  read-only consultant, and an independent reviewer.
 - Shared skills in `global/skills/` are for your home directory only.
 
 The agent that the owner's request started is the lead. It owns the
@@ -96,7 +97,7 @@ Each role has a fixed model:
 
 | Role                                                      | Model             | Effort |
 | --------------------------------------------------------- | ----------------- | ------ |
-| `lead-dev`, `architect`, `ux-guardian`, `devils-advocate` | `claude-opus-5-5` | `high` |
+| `lead-dev`, `consultant`                                  | `claude-opus-5-5` | `high` |
 | `qa-enforcer`                                             | `gpt-6.2-astra`   | `high` |
 
 The Claude role files pin the Opus roles. The Codex `qa-enforcer` file pins
@@ -124,8 +125,7 @@ You select the model of the lead thread in T3 Code. The setup cannot pin it.
 
 Without T3 Code, a host cannot start a model of the other provider. Plain
 Claude Code runs the build roles and hands off a required review. Plain
-Codex runs the review and hands off implementation, architecture, and
-design. A handed-off stage stays pending until the owner runs it in a
+Codex runs the review and hands off implementation and consulting. A handed-off stage stays pending until the owner runs it in a
 session of the other provider or in T3 Code. A substitute model needs the
 owner's exception for the task.
 

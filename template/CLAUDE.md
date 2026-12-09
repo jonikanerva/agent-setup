@@ -35,8 +35,8 @@ At the start of a delivery task, apply the dependency freshness and
 vulnerability rules of `DOCTRINE.md` P7. Keep proactive version changes out of
 the task PR.
 
-Use the Agent tool for focused subagents. Available roles are `architect`,
-`ux-guardian`, `devils-advocate`, `lead-dev`, and `qa-enforcer`. Agent Teams are
+Use the Agent tool for focused subagents. Available roles are `lead-dev`,
+`consultant`, and `qa-enforcer`. Agent Teams are
 optional for work that benefits from teammate coordination. When Teams are
 available, use their native messages and tasks. Assign owned files and expected
 evidence. Do not start another Claude CLI process to simulate a teammate.
@@ -51,7 +51,7 @@ integrated work.
 
 This project routes roles across providers. The `project-manager` skill
 holds the routing block, which states the model of each role.
-Implementation, architecture, and design run on the build model. Code review
+Implementation and consulting run on the build model. Code review
 runs on the review model in a separate context. In T3 Code, the lead starts
 a role of the other provider with `delegate_task`. Without T3 Code, a stage
 that needs the other provider stays pending, and the lead gives the owner a

@@ -67,7 +67,7 @@ same in the Claude and the Codex skill.
 <!-- routing:start -->
 | Work | Roles | T3 provider | Model | T3 options |
 | --- | --- | --- | --- | --- |
-| Implementation, architecture, design, assumption challenge | `lead-dev`, `architect`, `ux-guardian`, `devils-advocate` | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Implementation and consulting | `lead-dev`, `consultant` | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
 | Code review | `qa-enforcer` | `codex` | `gpt-6.2-astra` | `reasoningEffort: high` |
 <!-- routing:end -->
 
@@ -103,8 +103,8 @@ reply. For example:
   (`.claude/agents/lead-dev.md`). Apply `/implement` for <scope, criteria,
   owned files>. Do not merge. Reply with the PR URL, head, base, and
   evidence."
-- Design: "You are a contributor in the `<role>` role. Read
-  `.claude/agents/<role>.md` and act as that role for <question>. Do not edit
+- Consulting: "You are a contributor in the `consultant` role. Read
+  `.claude/agents/consultant.md` and act as that role for <question>. Do not edit
   files. Reply with your recommendation and evidence."
 
 Accept a review only from the routed review model. The verdict names it.
@@ -113,16 +113,18 @@ Without T3 Code, run the stages that this host can run on their pinned
 model. A stage that needs the other provider stays pending. Give the owner
 a handoff: the task text above, with the criteria, limits, PR head, and
 integration base. The owner runs it in a session of the other provider or
-in T3 Code. Continue after its result arrives. For example, plain Codex starts `qa_enforcer` natively and hands off implementation, architecture, and design.
+in T3 Code. Continue after its result arrives. For example, plain Codex starts `qa_enforcer` natively and hands off implementation and consulting.
 
 ## Choose and coordinate the work
 
 Use native Codex subagents for bounded, independent work. Do not simulate them
 with shell-launched Codex processes.
 
-Use `architect` for difficult technical boundaries, `ux_guardian` for material
-user experience, and `devils_advocate` for critical assumptions. Use `lead_dev`
-for implementation. Every repository change, including a typo fix, a review
+Use `consultant` for one bounded question that needs a separate context: a
+difficult technical boundary, a material user experience question, or a
+critical assumption. State the question and the angle in the brief. A
+contract that names `architect`, `ux_guardian`, or `devils_advocate` means
+`consultant`. Use `lead_dev` for implementation. Every repository change, including a typo fix, a review
 fix, and a dependency update, goes to `lead_dev`. A typo or clarifying documentation needs no separate reviewer unless requested.
 Material changes to behaviour, architecture, security, data, agent authority,
 or acceptance gates require an independent reviewer regardless of file type.
@@ -133,7 +135,7 @@ evidence. Tell concurrent writers they share the repository. Use isolated
 checkouts or disjoint ownership. Wait for required results. Integrate changes
 and verify the whole; approval of parts is insufficient. When the
 implementation workflow requires a design note, confirm the note, or have
-`architect` check it. Then continue the implementer with the confirmed note
+`consultant` check it. Then continue the implementer with the confirmed note
 in its brief.
 
 `lead_dev` applies `$implement` for the implementation-to-PR work. A useful structural correction is allowed within the agreed
