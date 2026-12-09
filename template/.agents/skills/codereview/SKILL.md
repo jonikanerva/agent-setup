@@ -47,38 +47,32 @@ encode an unsupported product rule.
 Scale depth to impact and to the risk classes that the local `DOCTRINE.md`
 defines. Mutation tables, history tables, and a line-by-line reading are
 not required by default. Use them where the local doctrine, the risk of the
-change, or the lead's brief calls for them. Consider:
+change, or the lead's brief calls for them. Consider the areas that the
+change touches:
 
-- Review is required for material changes to behaviour, architecture, security,
-  data, agent authority, or acceptance gates, regardless of file type. Low-impact
-  changes need no separate review unless requested; required checks still apply.
-- Purpose and acceptance criteria: scope, important edge and failure cases,
-  stated assumptions, and whether the chosen criteria establish success.
-- Correctness and integration: caller contracts, state ownership, concurrency,
-  cancellation, repeated requests, partial writes, stale data, and recovery.
-  Check meaning, precision, and uncertainty through normalisation. Check the
-  declared item-level or atomic failure boundary and tests for mixed valid and
-  invalid inputs. Reject silent invention or loss of decision-relevant data.
-- Architecture and maintenance: ecosystem fit, boundaries, justified
-  abstractions and dependencies, necessary refactors, and temporary mechanisms.
-  Check the recorded dependency freshness result. A task PR contains no
-  version changes beyond its criteria. A deps PR assesses breaking changes,
-  advisories, and the reason for each retained pin.
+- Purpose and criteria: scope, important failure cases, stated assumptions,
+  and whether the criteria establish success.
+- Correctness and integration: caller contracts, state ownership,
+  concurrency, cancellation, repeated requests, partial writes, and recovery.
+  Conversions keep meaning and precision. The declared item-level or atomic
+  failure boundary holds for mixed valid and invalid inputs.
+- Dependencies: the recorded dependency freshness result. A task PR contains
+  no version changes beyond its criteria. A deps PR assesses breaking
+  changes, advisories, and the reason for each retained pin.
 - Security and privacy: validation, authorisation, permissions, secrets,
-  sensitive diagnostics, data minimisation, retention, and supply-chain risks.
-- User experience: changed states and journeys, accessibility, input methods,
-  measured resource limits, and the product decision filter where relevant.
-- Tests: independent expected outcomes, meaningful failure detection, relevant
-  integration coverage, determinism, and checks that survive behavioural refactors.
-  Trace expectations to original requirements, independent sources, or labelled
-  assumptions. Check challenges beyond supplied examples. An assumption-based
-  pass establishes consistency, not the validity of the assumption.
-- Release: compatibility, migration and recovery evidence, required CI results,
-  owner-only tests, and the current authority to merge or release.
-- Agent or model features: untrusted input, tool authority, output validation,
-  data exposure, relevant evaluation cases, and auditability.
-- Record: honest verification, justified exceptions, useful comments and
-  documentation, ADRs only for significant decisions, and coherent Git history.
+  sensitive diagnostics, data minimisation, and retention.
+- User experience: changed states and journeys, accessibility, and the
+  product decision filter where relevant.
+- Tests: expected outcomes come from the requirements or an independent
+  source, not from the code. Each test can detect a meaningful failure. An
+  assumption-based pass establishes consistency, not the validity of the
+  assumption.
+- Release: compatibility, migration and recovery evidence, required CI
+  results, owner-only tests, and the current authority to merge or release.
+- Agent or model features: untrusted input, tool authority, output
+  validation, and data exposure.
+- Record: honest verification, justified exceptions, and documents that
+  state the current state.
 
 Verify material claims about external systems against current official
 documentation for the version in use. An unsupported assumption is not a proven
@@ -109,10 +103,7 @@ Record the PR head, base, tested integration commit or tree identifier,
 environment, commands, and observed results. Where P9 requires
 this run, an implementer report or CI result cannot replace it, and a failed
 or missing reviewer run is FAIL. Existing required CI must also pass, per the local contract.
-Check retained procedures or scripts, safe inputs or reconstruction, expected
-outcomes and sources, and material results. Unrepeatable claims are limitations,
-not passed required checks. In agent trials, distinguish repeatable procedures
-from guaranteed identical responses and note unavailable run settings.
+Unrepeatable claims are limitations, not passed required checks.
 Grade merge acceptance against required pre-merge evidence. Post-release
 checks remain pending until deployment; they block a release-success claim,
 not the PR's pre-merge verdict.
