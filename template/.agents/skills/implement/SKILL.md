@@ -51,20 +51,10 @@ Continue only after the lead confirms it, unless the brief holds a confirmed
 note. A stop rule needs one check before each new unit of work, not a new
 guard at each suspension point.
 
-Trace criteria and expected outcomes to the original request or independent
-source evidence. Label provisional assumptions and challenge material ones
-beyond supplied examples. Passing an assumption-based test does not validate
-the assumption.
-
-Preserve decision-relevant meaning, precision, and uncertainty when normalising
-data. Missing information must not silently become an asserted value. Declare
-and test whether a boundary permits partial success for independent items or
-requires atomic failure; do not drop invalid items by default.
-
-Exercise relevant failures, state transitions, boundaries, and user journeys.
 Prefer automated UI and integration evidence over owner testing where
-credible. Document any remaining need for real hardware. Update affected documentation and privacy
-records. Add a short ADR only for a significant durable decision.
+credible. Document any remaining need for real hardware. Update affected
+documentation and privacy records. Add a short ADR only for a significant
+durable decision.
 
 When a required check fails, fix its cause. Do not remove a test, suppress a
 finding, or lower a threshold to get accepted. Bring an unresolved issue to
@@ -97,23 +87,12 @@ Run it yourself only when the local doctrine or the lead assigns it to you.
 Do not repeat a valid full run. Missing or failed required local checks
 block merge.
 Record the head SHA, integration base, environment, command, result, and
-evidence location. Do not rerun valid unchanged checks without a reason.
-Retain procedures or scripts, safe inputs or reconstruction instructions, and
-expected outcomes with their sources. Keep material results in durable PR/CI
-evidence; a temporary console claim alone is not repeatable proof. Record any
-unrepeatable claim as a limitation rather than a passed required check.
-Changes to code, base, configuration, environment, or relevant external
-conditions require reassessment and affected checks.
+evidence location in the PR, as the local `DOCTRINE.md` P6 states. Do not
+rerun valid unchanged checks without a reason.
 
-Before each push for review, check the whole diff and list each result in
-the PR verification section:
-
-- Each entry of the reject list in the project's `STACK.md` holds.
-- A set of phases is one tagged union, not parallel Booleans.
-- No changed file has a new compiler or linter warning.
-- Comments follow the comment rules of `STACK.md`: no duplicate, no history.
-- Each gate of `STACK.md` that the diff triggers has its answer.
-- Each new guard, branch, or bug fix has a test that fails without it.
+Before each push for review, check the whole diff against the reject list
+of the project's `STACK.md` and against each gate of `STACK.md` that the
+diff triggers. Record the result in the PR verification section.
 
 Never push to `main` or bypass hooks. If work cannot pass, preserve it as a
 clearly blocked draft only when the local contract permits that hand-off.
@@ -137,10 +116,10 @@ present. Do not run checks reserved for the owner unless authorised.
 Use body files for multiline PR text. Return the PR URL, head SHA, integration
 base, evidence, remaining checks, and open risks to the lead. Freeze the
 reviewed version while review runs; further changes require new evidence.
-Do not grade your own material implementation. For material changes or another
-required review, the lead delegates `$codereview` to an independent
-`qa_enforcer`. For a low-risk change, the lead records why independent review
-is not required under the local contract and request.
+Do not grade your own material implementation. For a material change or
+another required review, the lead starts the independent review as the
+`project-manager` skill states. For a low-risk change, the lead records why
+independent review is not required under the local contract and request.
 Never merge from this implementation skill.
 
 ## Fix a finding

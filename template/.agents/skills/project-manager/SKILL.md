@@ -22,16 +22,11 @@ Confirm the repository, checkout, remote, available verification, and task
 authority. Protect other contributors' work; use a separate worktree when
 requested or needed. Do not reset or stash unrelated changes.
 
-Run the `STACK.md` dependency freshness and vulnerability checks on the
-current `main` at the points that the local `DOCTRINE.md` P7 states. Deliver due updates first in a
-dedicated `chore/deps-<topic>` PR through the normal implementation, review,
-and merge path. A dependency update task does not start another deps PR. Give
-each new major version, including an infrastructure component, its own PR when
-the work is bounded. Otherwise record it as a follow-up with a reason and a
-reassessment condition. Start the task branch from the updated `main`. If the
-deps PR cannot merge first, for example because the owner reserved merge,
-start from the current `main` and report the open deps PR. Record the check
-result, deps PR links, and retained pins in the task PR.
+Apply the dependency freshness and vulnerability rules of the local
+`DOCTRINE.md` P7 before the task branch starts. If the deps PR cannot merge
+first, for example because the owner reserved merge, start from the current
+`main` and report the open deps PR. Record the check result, deps PR links,
+and retained pins in the task PR.
 
 Record the intended outcome, acceptance criteria, important failure cases,
 facts, and assumptions before implementation. Use the existing issue when
@@ -48,18 +43,9 @@ the solution that is cheaper to build and verify. Split a high-class issue
 with more than one independent risk into separate PRs when each part can
 merge alone. State the split in the size estimate.
 
-Trace derived criteria to the original task and source evidence. For provisional
-work, prefer interpretations that add the fewest unsupported product rules and
-state their user-visible effects.
-Identify material assumptions to challenge; passing tests of them does not
-validate them. Apply the project's risk rationale to this change without using
-a risk label to waive checks.
-
-Ask before additional spending, a new external provider or data transfer,
-material lock-in, significant product changes not already requested,
-irreversible production-data changes outside an approved policy, or a
-material unresolved conflict beyond authority. Present options and a
-recommendation. Pause only the dependent work.
+Ask the owner at the escalation boundaries of the local `DOCTRINE.md`
+("Authority and escalation"). Present options and a recommendation. Pause
+only the dependent work.
 
 ## Lead limits
 
@@ -205,31 +191,20 @@ Before accepting, confirm:
   the head differs only by fixes that the local `DOCTRINE.md` lets the lead
   check itself, and the lead checked them.
 - Every required local, CI, integration, security, and applicable owner-only
-  result is present and passing, or covered by an approved exception.
-- The full verification ran once for the version to be merged and current
-  integration base, in the way that the local `DOCTRINE.md` P6 and P9
-  state. Where the local `STACK.md` names a required CI run as the full
-  run, that CI run is the full verification. Otherwise it is a local run of
-  the full `$VERIFY_CMD`. A change that the local contract exempts from the
-  full run needs none.
-- The party that the local P6 and P9 name ran the full verification, or
-  confirmed the CI run on the head and the integration base. When they name
-  no party, the reviewer did so for a change with a high-class part, and
-  the lead does so for any other change. When that party is the lead, run
-  it yourself before merge in a clean, detached checkout of the integrated
-  head. Do not repeat a valid full run.
-  A failed or missing mandatory result blocks merge. Existing required CI
-  must also pass, per the local contract.
+  result is present and passing, or covered by an approved exception. A
+  pending safe-release owner test blocks merge.
+- The full verification ran once for the version to be merged and the
+  current integration base, by the party and in the way that the local
+  `DOCTRINE.md` P6 and P9 state. When they name no party, the reviewer ran
+  it or confirmed the required CI run for a change with a high-class part,
+  and the lead does so for any other change. When that party is the lead,
+  run it yourself before merge in a clean, detached checkout of the
+  integrated head. Do not repeat a valid full run. A change that the local
+  contract exempts from the full run needs none.
 - When the head or the integration base changed after the full run, the
-  affected checks ran again, as the local `DOCTRINE.md` states. By default,
-  the party that ran the full run runs only the affected checks again. For
-  a CI run, a new run on the new version replaces the earlier result.
-- When the local `DOCTRINE.md` P9 requires the reviewer's own run, the
-  reviewer ran the full verification and required tests on the integrated
-  head/base in an isolated checkout. When P9 lets the reviewer confirm a CI
-  run instead, the reviewer confirmed that run and recorded both revisions.
+  affected checks ran again, as the local `DOCTRINE.md` states. For a CI
+  run, a new run on the new version replaces the earlier result.
 - Changed requirements, checks, and exceptions received independent scrutiny.
-- Any required owner test is complete. Pending safe-release tests block merge.
 - The agreed scope is delivered and limitations are visible.
 
 A code review PASS alone is not acceptance. Do not claim readiness when a
