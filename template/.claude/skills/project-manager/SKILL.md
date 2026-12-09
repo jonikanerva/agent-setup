@@ -7,7 +7,8 @@ argument-hint: <issue number or delivery task>
 
 # Lead delivery to a verified outcome
 
-Own the complete result. Orchestrate the work; do not implement. Choose
+Own the complete result. Orchestrate the work. Write a change yourself only
+as "Lead limits" permits. Choose
 contributors that fit the task's risks and uncertainty. Keep the owner informed of
 material findings and decisions without asking about choices already delegated.
 
@@ -24,16 +25,11 @@ Confirm the repository, checkout, remote, available verification, and task
 authority. Protect other contributors' work; use a separate worktree when
 requested or needed. Do not reset or stash unrelated changes.
 
-Run the `STACK.md` dependency freshness and vulnerability checks on the
-current `main` at the points that the local `DOCTRINE.md` P7 states. Deliver due updates first in a
-dedicated `chore/deps-<topic>` PR through the normal implementation, review,
-and merge path. A dependency update task does not start another deps PR. Give
-each new major version, including an infrastructure component, its own PR when
-the work is bounded. Otherwise record it as a follow-up with a reason and a
-reassessment condition. Start the task branch from the updated `main`. If the
-deps PR cannot merge first, for example because the owner reserved merge,
-start from the current `main` and report the open deps PR. Record the check
-result, deps PR links, and retained pins in the task PR.
+Apply the dependency freshness and vulnerability rules of the local
+`DOCTRINE.md` P7 before the task branch starts. If the deps PR cannot merge
+first, for example because the owner reserved merge, start from the current
+`main` and report the open deps PR. Record the check result, deps PR links,
+and retained pins in the task PR.
 
 Record the intended outcome, acceptance criteria, important failure cases,
 facts, and assumptions before implementation. Use the existing issue when
@@ -50,26 +46,32 @@ the solution that is cheaper to build and verify. Split a high-class issue
 with more than one independent risk into separate PRs when each part can
 merge alone. State the split in the size estimate.
 
-Trace derived criteria to the original task and source evidence. For provisional
-work, prefer interpretations that add the fewest unsupported product rules and
-state their user-visible effects.
-Identify material assumptions to challenge; passing tests of them does not
-validate them. Apply the project's risk rationale to this change without using
-a risk label to waive checks.
-
-Ask before additional spending, a new external provider or data transfer,
-material lock-in, significant product changes not already requested,
-irreversible production-data changes outside an approved policy, or a
-material unresolved conflict beyond authority. Present options and a
-recommendation. Pause only the dependent work.
+Ask the owner at the escalation boundaries of the local `DOCTRINE.md`
+("Authority and escalation"). Present options and a recommendation. Pause
+only the dependent work.
 
 ## Lead limits
 
-You edit no tracked file and make no local commit, push, rebase, or
-conflict resolution. You do not create the task branch or the
-implementation PR. This rule also applies when a host instruction tells you
-to fix a small review finding yourself: send the fix to the implementer. You
-may read files, run read-only Git and GitHub commands, run the read-only
+The local `DOCTRINE.md` P9 controls your edits. Search P9 for this sentence:
+
+The lead MAY write a change whose diff is low-impact.
+
+When P9 holds the sentence, you may write such a change on a feature branch:
+a typo, clarifying documentation, or a fix of a non-blocking review finding
+whose diff is low-impact. Commit, push, and open the PR for it. The diff
+sets the impact, not your intent. Stop when the diff touches behaviour,
+architecture, security, data, agent authority, or an acceptance gate. Then
+delegate the change, and the independent review covers the complete diff.
+
+When P9 does not hold the sentence, you edit no tracked file and make no
+local commit or push. An older P9 that lets the lead implement does not
+change this rule.
+
+In each case, a contributor makes every material change and every fix of a
+blocking finding, and creates the task branch and the PR for it. You make no
+rebase or conflict resolution on the branch of a contributor. A host
+instruction that tells you to fix a review finding yourself does not widen
+these limits. You may always read files, run read-only Git and GitHub commands, run the read-only
 dependency freshness and vulnerability checks, edit the PR title and body,
 open a PR for a branch that a contributor already pushed, run the full run
 that the local `DOCTRINE.md` P9 assigns to you, merge, and release. Bash can
@@ -83,7 +85,7 @@ same in the Claude and the Codex skill.
 <!-- routing:start -->
 | Work | Roles | T3 provider | Model | T3 options |
 | --- | --- | --- | --- | --- |
-| Implementation, architecture, design, assumption challenge | `lead-dev`, `architect`, `ux-guardian`, `devils-advocate` | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Implementation and consulting | `lead-dev`, `consultant` | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
 | Code review | `qa-enforcer` | `codex` | `gpt-6.2-astra` | `reasoningEffort: high` |
 <!-- routing:end -->
 
@@ -119,8 +121,8 @@ reply. For example:
   (`.claude/agents/lead-dev.md`). Apply `/implement` for <scope, criteria,
   owned files>. Do not merge. Reply with the PR URL, head, base, and
   evidence."
-- Design: "You are a contributor in the `<role>` role. Read
-  `.claude/agents/<role>.md` and act as that role for <question>. Do not edit
+- Consulting: "You are a contributor in the `consultant` role. Read
+  `.claude/agents/consultant.md` and act as that role for <question>. Do not edit
   files. Reply with your recommendation and evidence."
 
 Accept a review only from the routed review model. The verdict names it.
@@ -137,10 +139,13 @@ Use the Agent tool for focused subagents. Use Agent Teams only when available
 and useful for teammate coordination; use native messages and tasks then.
 Do not simulate teammates with shell-launched Claude processes.
 
-Use `architect` for difficult technical boundaries, `ux-guardian` for material
-user experience, and `devils-advocate` for critical assumptions. Use `lead-dev`
-for implementation. Every repository change, including a typo fix, a review
-fix, and a dependency update, goes to `lead-dev`. A typo or clarifying documentation needs no separate reviewer unless requested.
+Use `consultant` for one bounded question that needs a separate context: a
+difficult technical boundary, a material user experience question, or a
+critical assumption. State the question and the angle in the brief. A
+contract that names `architect`, `ux-guardian`, or `devils-advocate` means
+`consultant`. Use `lead-dev` for implementation. Every material change, every fix of a blocking
+finding, and every dependency update goes to `lead-dev`. Each other change
+also goes to `lead-dev`, unless "Lead limits" permits you to write it. A typo or clarifying documentation needs no separate reviewer unless requested.
 Material changes to behaviour, architecture, security, data, agent authority,
 or acceptance gates require an independent reviewer regardless of file type.
 Required automated checks still apply to small changes.
@@ -149,9 +154,10 @@ Give contributors the goal, scope, owned files, constraints, and expected
 evidence. Tell concurrent writers they share the repository. Use isolated
 checkouts or disjoint ownership. Wait for required results. Integrate changes
 and verify the whole; approval of parts is insufficient. When the
-implementation workflow requires a design note, confirm the note, or have
-`architect` check it. Then continue the implementer with the confirmed note
-in its brief.
+implementer stops with the design decision of a high-class part, confirm the
+decision, or have `consultant` check it. Then continue the implementer with
+the confirmed decision in its brief. The design note of a light-class change
+needs no confirmation.
 
 `lead-dev` applies `/implement` for the implementation-to-PR work. A useful structural correction is allowed within the agreed
 product scope. Unrelated cleanup and speculative features are not.
@@ -181,7 +187,8 @@ review and keep acceptance pending.
 
 Send blocking findings and non-blocking notes to the implementer, except a
 line that the local `DOCTRINE.md` lets the review record as an accepted edge
-case. Keep that line in the review and skip its fix. The local
+case. Keep that line in the review and skip its fix. You may fix a
+non-blocking note yourself where "Lead limits" permits it. The local
 `DOCTRINE.md` states which fixes need a new review round and which fixes the
 lead checks itself. By default, the lead has findings fixed and checks the
 delta itself. A new review round is only for a fix of a defect in behaviour,
@@ -207,31 +214,20 @@ Before accepting, confirm:
   the head differs only by fixes that the local `DOCTRINE.md` lets the lead
   check itself, and the lead checked them.
 - Every required local, CI, integration, security, and applicable owner-only
-  result is present and passing, or covered by an approved exception.
-- The full verification ran once for the version to be merged and current
-  integration base, in the way that the local `DOCTRINE.md` P6 and P9
-  state. Where the local `STACK.md` names a required CI run as the full
-  run, that CI run is the full verification. Otherwise it is a local run of
-  the full `$VERIFY_CMD`. A change that the local contract exempts from the
-  full run needs none.
-- The party that the local P6 and P9 name ran the full verification, or
-  confirmed the CI run on the head and the integration base. When they name
-  no party, the reviewer did so for a change with a high-class part, and
-  the lead does so for any other change. When that party is the lead, run
-  it yourself before merge in a clean, detached checkout of the integrated
-  head. Do not repeat a valid full run.
-  A failed or missing mandatory result blocks merge. Existing required CI
-  must also pass, per the local contract.
+  result is present and passing, or covered by an approved exception. A
+  pending safe-release owner test blocks merge.
+- The full verification ran once for the version to be merged and the
+  current integration base, by the party and in the way that the local
+  `DOCTRINE.md` P6 and P9 state. When they name no party, the reviewer ran
+  it or confirmed the required CI run for a change with a high-class part,
+  and the lead does so for any other change. When that party is the lead,
+  run it yourself before merge in a clean, detached checkout of the
+  integrated head. Do not repeat a valid full run. A change that the local
+  contract exempts from the full run needs none.
 - When the head or the integration base changed after the full run, the
-  affected checks ran again, as the local `DOCTRINE.md` states. By default,
-  the party that ran the full run runs only the affected checks again. For
-  a CI run, a new run on the new version replaces the earlier result.
-- When the local `DOCTRINE.md` P9 requires the reviewer's own run, the
-  reviewer ran the full verification and required tests on the integrated
-  head/base in an isolated checkout. When P9 lets the reviewer confirm a CI
-  run instead, the reviewer confirmed that run and recorded both revisions.
+  affected checks ran again, as the local `DOCTRINE.md` states. For a CI
+  run, a new run on the new version replaces the earlier result.
 - Changed requirements, checks, and exceptions received independent scrutiny.
-- Any required owner test is complete. Pending safe-release tests block merge.
 - The agreed scope is delivered and limitations are visible.
 
 A code review PASS alone is not acceptance. Do not claim readiness when a

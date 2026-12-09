@@ -29,19 +29,23 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parent.parent
-ROLES = ("architect", "devils-advocate", "lead-dev", "qa-enforcer", "ux-guardian")
+ROLES = ("consultant", "lead-dev", "qa-enforcer")
 SKILLS = ("project-manager", "implement", "codereview")
 GLOBAL_SKILLS = ("plan-together",)
 COMMANDS = ("FORMAT_CMD", "LINT_CMD", "BUILD_CMD", "TEST_CMD", "VERIFY_CMD")
-# Model routing. Implementation, architecture, and design roles run on the
+# Model routing. The implementation and consulting roles run on the
 # build model. Code review runs on the review model. A model change edits
 # these constants; the check then names each file that still differs.
 BUILD_MODEL = "claude-opus-5-5"
 REVIEW_MODEL = "gpt-6.2-astra"
 EFFORT = "high"
-BUILD_ROLES = ("architect", "devils-advocate", "lead-dev", "ux-guardian")
+BUILD_ROLES = ("consultant", "lead-dev")
+READ_ONLY_ROLES = ("consultant",)
 REVIEW_ROLE = "qa-enforcer"
 ROUTING_MARKER = "## Cross-provider routing"
+# The project-manager skills permit a lead edit only when the project
+# doctrine holds this sentence. The three copies must stay identical.
+LEAD_EDIT_MARKER = "The lead MAY write a change whose diff is low-impact."
 MODEL_ID = re.compile(r"\bclaude-[a-z]+-\d+(?:-\d+)?\b|\bgpt-\d+(?:\.\d+)?(?:-[a-z]+)?\b")
 
 
@@ -214,6 +218,11 @@ def validate(root):
         require(re.search(r"^" + re.escape(ROUTING_MARKER) + r"$", text, re.M) is not None,
                 f"template/{host}.md: missing routing marker {ROUTING_MARKER!r}")
 
+    for relative in ("template/DOCTRINE.md", "template/.claude/skills/project-manager/SKILL.md",
+                     "template/.agents/skills/project-manager/SKILL.md"):
+        require(any(line.strip() == LEAD_EDIT_MARKER for line in read(root, relative).splitlines()),
+                f"{relative}: missing lead-edit sentence on its own line: {LEAD_EDIT_MARKER!r}")
+
     settings(read(root, "template/.claude/settings.json"))
     for script in (root / "bin").glob("*.sh"):
         result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
@@ -265,8 +274,8 @@ def validate(root):
             string(data.get(key), f"{relative}: {key}")
         require(data.get("sandbox_mode") in ("read-only", "workspace-write"),
                 f"{relative}: unsupported sandbox_mode")
-        if role in ("architect", "devils-advocate", "ux-guardian"):
-            require(data.get("sandbox_mode") == "read-only", f"{relative}: review role must be read-only")
+        if role in READ_ONLY_ROLES:
+            require(data.get("sandbox_mode") == "read-only", f"{relative}: role must be read-only")
         # Codex cannot start the build model. Its build roles run on the
         # session model and serve only as the plain-Codex path.
         if role == REVIEW_ROLE:

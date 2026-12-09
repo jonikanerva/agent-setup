@@ -247,7 +247,7 @@ class CopierTests(unittest.TestCase):
 
     def test_confirmation_lists_files_and_controls_the_copy(self):
         project = self.project()
-        role = project / ".claude/agents/architect.md"
+        role = project / ".claude/agents/consultant.md"
         role.parent.mkdir(parents=True)
         role.write_text("local role\n")
         own_role = project / ".claude/agents/project-own.md"
@@ -255,7 +255,7 @@ class CopierTests(unittest.TestCase):
         for answer in ("n\n", "", "maybe\n"):
             with self.subTest(answer=answer):
                 result = self.run_copier(project, answer=answer, expect=1)
-                self.assertIn("overwrite: .claude/agents/architect.md", result.stdout)
+                self.assertIn("overwrite: .claude/agents/consultant.md", result.stdout)
                 self.assertIn("new:       .codex/agents/lead-dev.toml", result.stdout)
                 self.assertIn("Cancelled", result.stdout)
                 self.assertEqual(self.files(project), {Path("README.md"), role.relative_to(project),
@@ -263,7 +263,7 @@ class CopierTests(unittest.TestCase):
                 self.assertEqual(role.read_text(), "local role\n")
         result = self.run_copier(project, answer="y\n")
         self.assertIn(f"Done: {len(source_files('all'))} files copied", result.stdout)
-        self.assertEqual(role.read_bytes(), (ROOT / "template/.claude/agents/architect.md").read_bytes())
+        self.assertEqual(role.read_bytes(), (ROOT / "template/.claude/agents/consultant.md").read_bytes())
         self.assertEqual(own_role.read_text(), "keep role\n")
 
     def test_only_changed_files_are_listed(self):
@@ -291,7 +291,7 @@ class CopierTests(unittest.TestCase):
         outside_skill = self.base / "outside-skill"
         outside_skill.mkdir()
         (outside_skill / "SKILL.md").write_text("outside skill\n")
-        role = project / ".claude/agents/architect.md"
+        role = project / ".claude/agents/consultant.md"
         skill = project / ".agents/skills/codereview"
         skill_file = project / ".claude/skills/implement/SKILL.md"
         for path in (role, skill, skill_file):
@@ -302,7 +302,7 @@ class CopierTests(unittest.TestCase):
         self.run_copier("--yes", project)
         for path in (role, skill, skill_file):
             self.assertFalse(path.is_symlink(), str(path))
-        self.assertEqual(role.read_bytes(), (ROOT / "template/.claude/agents/architect.md").read_bytes())
+        self.assertEqual(role.read_bytes(), (ROOT / "template/.claude/agents/consultant.md").read_bytes())
         self.assertEqual(skill_file.read_bytes(), (ROOT / "template/.claude/skills/implement/SKILL.md").read_bytes())
         self.assertEqual(outside_file.read_text(), "outside\n")
         self.assertEqual([path.name for path in outside_skill.iterdir()], ["SKILL.md"])
@@ -327,7 +327,7 @@ class FormatTests(unittest.TestCase):
                 shutil.copyfile(ROOT / filename, root / filename)
             CHECK.validate(root)
             mutations = (
-                ("template/.codex/agents/architect.toml", lambda text: text + '\nname = "duplicate"\n', "Cannot overwrite"),
+                ("template/.codex/agents/consultant.toml", lambda text: text + '\nname = "duplicate"\n', "Cannot overwrite"),
                 ("template/.claude/settings.json", lambda text: text + "{", "Extra data"),
                 ("template/.agents/skills/implement/SKILL.md", lambda text: text.replace("name: implement", "name: wrong", 1), "name mismatch"),
                 ("global/skills/plan-together/SKILL.md", lambda text: text.replace("name: plan-together", "name: wrong", 1), "name mismatch"),
@@ -335,7 +335,7 @@ class FormatTests(unittest.TestCase):
                 ("stacks/STACK-TEMPLATE.md", lambda text: text.replace("`$TEST_CMD`", "`$MISSING_CMD`"), "TEST_CMD"),
                 ("stacks/STACK-TS.md", lambda text: text.replace("## 15. ", "## ", 1), "sections 0-15"),
                 ("template/.claude/agents/lead-dev.md", lambda text: text.replace("model: claude-opus-5-5", "model: opus", 1), "model must be claude-opus-5-5"),
-                ("template/.claude/agents/architect.md", lambda text: text.replace("effort: high\n", "", 1), "effort must be high"),
+                ("template/.claude/agents/consultant.md", lambda text: text.replace("effort: high\n", "", 1), "effort must be high"),
                 ("template/.claude/agents/qa-enforcer.md", lambda text: text.replace("model: inherit", "model: inherit\neffort: high", 1), "unexpected effort"),
                 ("template/.codex/agents/qa-enforcer.toml", lambda text: text.replace('model = "gpt-6.2-astra"', 'model = "gpt-6.2"', 1), "model must be gpt-6.2-astra"),
                 ("template/.codex/agents/lead-dev.toml", lambda text: text.replace("\ndeveloper_instructions", '\nmodel = "gpt-6.2-astra"\ndeveloper_instructions', 1), "unexpected model pin"),
@@ -343,6 +343,8 @@ class FormatTests(unittest.TestCase):
                 ("template/.agents/skills/project-manager/SKILL.md", lambda text: text.replace("<!-- routing:end -->", "", 1), "expected one routing block"),
                 ("template/CLAUDE.md", lambda text: text.replace("## Cross-provider routing", "## Routing", 1), "missing routing marker"),
                 ("template/DOCTRINE.md", lambda text: text + "\nUse claude-opus-5-5.\n", "belongs in the routing block"),
+                ("template/DOCTRINE.md", lambda text: text.replace(CHECK.LEAD_EDIT_MARKER, "The lead MAY write a small change.", 1), "missing lead-edit sentence"),
+                ("template/.agents/skills/project-manager/SKILL.md", lambda text: text.replace(CHECK.LEAD_EDIT_MARKER, "The lead MAY write a low-impact change.", 1), "missing lead-edit sentence"),
                 ("README.md", lambda text: text.replace("`gpt-6.2-astra`", "`gpt-6.1-terra`", 1), "differs from the constants"),
                 ("README.md", lambda text: re.sub(r"\| `STACK-TS\.md` +\|", "| `STACK-NONE.md` |", text, count=1), "profile table mismatch"),
             )

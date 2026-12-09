@@ -140,7 +140,7 @@ Apply P5 according to meaning. Calendar values are not necessarily instants.
 
 ## 11. Design guidelines & UX thresholds _(optional — UI-facing projects)_
 
-_Declare the platform's design authority and the documented numeric thresholds `ux-guardian` must exercise at the threshold. Remove this section for projects with no user-facing surface._
+_Declare the platform's design authority and the documented numeric thresholds that the UX check must exercise at the threshold. Remove this section for projects with no user-facing surface._
 
 - **Design authority:** `<the platform's design guidelines, e.g. Apple HIG, Material Design, WCAG>`
 - **Documented thresholds to exercise at the threshold:** `<component → threshold, e.g. "dialog option count → verified platform limit, source and test case">`

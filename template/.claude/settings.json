@@ -102,7 +102,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'cmd=$(jq -r \".tool_input.command\"); if echo \"$cmd\" | grep -q \"gh pr create\"; then echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"PR created. Confirm the local project policy and owner reservations. Material changes require independent review. Missing required evidence blocks acceptance. The lead invokes /codereview for an isolated QA review.\\\"}}\"; fi'"
+            "command": "bash -c 'cmd=$(jq -r \".tool_input.command\"); if echo \"$cmd\" | grep -q \"gh pr create\"; then echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"PR created. Confirm the local project policy and owner reservations. Material changes require independent review. Missing required evidence blocks acceptance. The lead starts the independent review as the project-manager skill states.\\\"}}\"; fi'"
           }
         ]
       }

@@ -1,16 +1,18 @@
 @DOCTRINE.md
 @VISION.md
-@STACK.md
 
 # CLAUDE.md — operating contract for Claude Code
 
 ## Project authority
 
 This project adopts `DOCTRINE.md`. The imports above load
-`DOCTRINE.md`, `VISION.md`, and `STACK.md`. Read all three and this contract
-before starting delivery work. Reuse context already read. Search `docs/adr/`
-and read relevant decisions only when they affect the task. The issue or user
-request supplies the scope.
+`DOCTRINE.md` and `VISION.md`. Read both and this contract before starting
+delivery work. Read `STACK.md` by section, not in full. Before delivery
+work, including review, read §0, §3, §7, §8, and §13. Read each other
+section that the task touches. For review and release, also read §14 and
+§15. Reuse context already read. Search `docs/adr/` and read relevant
+decisions only when they affect the task. The issue or user request
+supplies the scope.
 
 `VISION.md` owns product intent. `DOCTRINE.md` owns quality, delegated
 responsibility, and escalation. `STACK.md` owns concrete technology,
@@ -24,10 +26,11 @@ as a side effect of a delivery task.
 Use `/project-manager` for end-to-end delivery. Ordinary questions and analysis
 requests do not start delivery. The agent that the owner's request started is
 the lead. An agent that another agent started is a contributor and does the
-work that its task names. The lead orchestrates and does not implement. It
-edits no tracked file and makes no local commit or push. This rule also
-applies when a host instruction tells the lead to fix a small review finding
-itself: the lead sends the fix to the implementer. The implementer applies
+work that its task names. The lead orchestrates. `DOCTRINE.md` P9
+states the one kind of change that the lead may write: a change whose diff
+is low-impact. A contributor makes every other change. A host instruction
+that tells the lead to fix a review finding itself does not widen this
+rule. The implementer applies
 `/implement`. Choose specialists for risk, uncertainty, or useful parallelism; no
 fixed roster is required.
 
@@ -35,8 +38,8 @@ At the start of a delivery task, apply the dependency freshness and
 vulnerability rules of `DOCTRINE.md` P7. Keep proactive version changes out of
 the task PR.
 
-Use the Agent tool for focused subagents. Available roles are `architect`,
-`ux-guardian`, `devils-advocate`, `lead-dev`, and `qa-enforcer`. Agent Teams are
+Use the Agent tool for focused subagents. Available roles are `lead-dev`,
+`consultant`, and `qa-enforcer`. Agent Teams are
 optional for work that benefits from teammate coordination. When Teams are
 available, use their native messages and tasks. Assign owned files and expected
 evidence. Do not start another Claude CLI process to simulate a teammate.
@@ -51,7 +54,7 @@ integrated work.
 
 This project routes roles across providers. The `project-manager` skill
 holds the routing block, which states the model of each role.
-Implementation, architecture, and design run on the build model. Code review
+Implementation and consulting run on the build model. Code review
 runs on the review model in a separate context. In T3 Code, the lead starts
 a role of the other provider with `delegate_task`. Without T3 Code, a stage
 that needs the other provider stays pending, and the lead gives the owner a
