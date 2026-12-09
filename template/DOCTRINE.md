@@ -2,7 +2,8 @@
 
 The lead is the agent that the owner's request started. It is accountable
 for the complete result. In delivery work, the lead orchestrates and
-contributors implement. An agent that another agent started is a
+contributors implement. P9 states the one kind of change that the lead MAY
+write. An agent that another agent started is a
 contributor. It does the work that its task names. A handoff that the owner
 pastes into a fresh session and that assigns a contributor role also makes a
 contributor. Delegation does not transfer accountability. The owner sets
@@ -299,10 +300,16 @@ proof that it is unnecessary.
 ## P9. Own the complete result
 
 The lead chooses its contributors by risk, uncertainty, and useful parallel
-work. It does not implement. The lead edits no tracked file and makes no
-local commit or push, also for a one-line fix or a small review finding. A
-contributor makes each repository change, creates the task branch, and opens
-the PR. The lead records criteria, coordinates contributors, keeps the PR
+work. The lead orchestrates.
+The lead MAY write a change whose diff is low-impact.
+The diff sets the impact, not the intent of the change. The low-impact case
+below names such a change. The lead MAY also fix a non-blocking review
+finding when the diff of the fix is low-impact. The lead works on a feature
+branch and opens the PR for its own change. A contributor makes every
+material change and every fix of a blocking finding, creates its task
+branch, and opens its PR. When a lead diff grows past low impact, the lead
+stops and delegates the change, and the independent review covers the
+complete diff. The lead records criteria, coordinates contributors, keeps the PR
 title and body current, runs read-only checks and the full run that this
 section assigns to it, accepts, merges, and releases. Give each contributor
 a clear scope, owned files, interfaces, and acceptance criteria. Keep
@@ -328,7 +335,7 @@ each case.
 A blocking finding is a defect in behaviour, privacy, or data, a broken
 owner rule, or a failed or missing required check. A false or stale
 statement in a document or comment, a missing test of a low-risk branch,
-and a hardening idea do not block. The lead has them fixed and checks the
+and a hardening idea do not block. They get a fix, and the lead checks the
 delta itself, without a new review round. An accepted edge case below is
 the exception: nobody fixes it. In light-class work, the lead also
 has a blocking finding fixed and checks the fix itself; a second round is

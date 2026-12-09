@@ -42,13 +42,16 @@ PR only when its criteria require that change.
 
 Write a design note before the first code edit when the change adds or
 changes a long-running task, a cancel or expiry path, shared mutable state,
-or task ownership, or when it has a high-class part. In a few lines, state
+or task ownership. In a few lines, state
 the phases as one tagged union, the owner of each task, the units of work,
 and the stop rule of the project's `STACK.md`, or a proposed rule when it
 gives none. Write the note in the issue, or without one in your reply to the
-lead, and carry it into the PR. Then stop and return the note to the lead.
-Continue only after the lead confirms it, unless the brief holds a confirmed
-note. A stop rule needs one check before each new unit of work, not a new
+lead, and carry it into the PR. In a light-class change, record the note and
+continue. When the change has a high-class part, state the design decision
+for that part in a few lines before the first code edit. This decision
+needs no fixed form. Then stop and return it to the lead. Continue only
+after the lead confirms it, unless the brief holds the confirmed decision.
+A stop rule needs one check before each new unit of work, not a new
 guard at each suspension point.
 
 Prefer automated UI and integration evidence over owner testing where

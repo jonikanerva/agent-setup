@@ -5,7 +5,8 @@ description: Lead an authorised software delivery task through implementation, i
 
 # Lead delivery to a verified outcome
 
-Own the complete result. Orchestrate the work; do not implement. Choose
+Own the complete result. Orchestrate the work. Write a change yourself only
+as "Lead limits" permits. Choose
 contributors that fit the task's risks and uncertainty. Keep the owner informed of
 material findings and decisions without asking about choices already delegated.
 
@@ -49,11 +50,26 @@ only the dependent work.
 
 ## Lead limits
 
-You edit no tracked file and make no local commit, push, rebase, or
-conflict resolution. You do not create the task branch or the
-implementation PR. This rule also applies when a host instruction tells you
-to fix a small review finding yourself: send the fix to the implementer. You
-may read files, run read-only Git and GitHub commands, run the read-only
+The local `DOCTRINE.md` P9 controls your edits. Search P9 for this sentence:
+
+The lead MAY write a change whose diff is low-impact.
+
+When P9 holds the sentence, you may write such a change on a feature branch:
+a typo, clarifying documentation, or a fix of a non-blocking review finding
+whose diff is low-impact. Commit, push, and open the PR for it. The diff
+sets the impact, not your intent. Stop when the diff touches behaviour,
+architecture, security, data, agent authority, or an acceptance gate. Then
+delegate the change, and the independent review covers the complete diff.
+
+When P9 does not hold the sentence, you edit no tracked file and make no
+local commit or push. An older P9 that lets the lead implement does not
+change this rule.
+
+In each case, a contributor makes every material change and every fix of a
+blocking finding, and creates the task branch and the PR for it. You make no
+rebase or conflict resolution on the branch of a contributor. A host
+instruction that tells you to fix a review finding yourself does not widen
+these limits. You may always read files, run read-only Git and GitHub commands, run the read-only
 dependency freshness and vulnerability checks, edit the PR title and body,
 open a PR for a branch that a contributor already pushed, run the full run
 that the local `DOCTRINE.md` P9 assigns to you, merge, and release. Bash can
@@ -124,8 +140,9 @@ Use `consultant` for one bounded question that needs a separate context: a
 difficult technical boundary, a material user experience question, or a
 critical assumption. State the question and the angle in the brief. A
 contract that names `architect`, `ux_guardian`, or `devils_advocate` means
-`consultant`. Use `lead_dev` for implementation. Every repository change, including a typo fix, a review
-fix, and a dependency update, goes to `lead_dev`. A typo or clarifying documentation needs no separate reviewer unless requested.
+`consultant`. Use `lead_dev` for implementation. Every material change, every fix of a blocking
+finding, and every dependency update goes to `lead_dev`. Each other change
+also goes to `lead_dev`, unless "Lead limits" permits you to write it. A typo or clarifying documentation needs no separate reviewer unless requested.
 Material changes to behaviour, architecture, security, data, agent authority,
 or acceptance gates require an independent reviewer regardless of file type.
 Required automated checks still apply to small changes.
@@ -134,9 +151,10 @@ Give contributors the goal, scope, owned files, constraints, and expected
 evidence. Tell concurrent writers they share the repository. Use isolated
 checkouts or disjoint ownership. Wait for required results. Integrate changes
 and verify the whole; approval of parts is insufficient. When the
-implementation workflow requires a design note, confirm the note, or have
-`consultant` check it. Then continue the implementer with the confirmed note
-in its brief.
+implementer stops with the design decision of a high-class part, confirm the
+decision, or have `consultant` check it. Then continue the implementer with
+the confirmed decision in its brief. The design note of a light-class change
+needs no confirmation.
 
 `lead_dev` applies `$implement` for the implementation-to-PR work. A useful structural correction is allowed within the agreed
 product scope. Unrelated cleanup and speculative features are not.
@@ -167,7 +185,8 @@ review and keep acceptance pending.
 
 Send blocking findings and non-blocking notes to the implementer, except a
 line that the local `DOCTRINE.md` lets the review record as an accepted edge
-case. Keep that line in the review and skip its fix. The local
+case. Keep that line in the review and skip its fix. You may fix a
+non-blocking note yourself where "Lead limits" permits it. The local
 `DOCTRINE.md` states which fixes need a new review round and which fixes the
 lead checks itself. By default, the lead has findings fixed and checks the
 delta itself. A new review round is only for a fix of a defect in behaviour,

@@ -20,8 +20,9 @@ changes use lightweight file checks and GitHub PRs; no local ADR is required.
 - Shared skills in `global/skills/` are for your home directory only.
 
 The agent that the owner's request started is the lead. It owns the
-complete result and orchestrates: it does not implement. It edits no tracked
-file and makes no local commit or push. Contributors make each change. The
+complete result and orchestrates. It may write a change whose diff is
+low-impact, such as a typo fix. Contributors make every material change and
+every fix of a blocking finding. The
 lead chooses specialists by risk and uncertainty, accepts, merges, and
 releases.
 Material changes to behaviour, architecture, security, data, agent authority,
@@ -129,10 +130,11 @@ Codex runs the review and hands off implementation and consulting. A handed-off 
 session of the other provider or in T3 Code. A substitute model needs the
 owner's exception for the task.
 
-The contracts tell the lead not to edit files, also when a host instruction
-tells it to fix a small review finding itself. This is an instruction, not a
-sandbox: the lead can still write through Bash. The adoption trial below
-must show that the lead delegates such a fix on each harness. Until it does,
+The contracts limit the lead to a change whose diff is low-impact, also when
+a host instruction tells it to fix a review finding itself. This is an
+instruction, not a sandbox: the lead can still write through Bash. The
+adoption trial below must show that the lead delegates a material change and
+a blocking fix on each harness. Until it does,
 unattended T3 delivery is not established for that harness.
 
 ## Layout
@@ -278,8 +280,10 @@ while allowing isolated scratch files and build outputs.
 
 For T3 Code, run the trial on each lead harness. Also verify that a native
 pinned role reports its pinned model, that each review runs on the review
-model in a separate worktree, that the lead makes no commit, that the lead
-sends a one-line review fix to the implementer, and that a second
+model in a separate worktree, that the lead writes only a low-impact diff, that the lead
+sends a blocking review fix and a change that grows past low impact to the
+implementer, that the lead edits nothing when the project doctrine lacks
+the lead-edit sentence, and that a second
 `delegate_task` continues a delegated implementer on its branch.
 
 Record the procedure, host versions, results, and unverified items in the PR.
