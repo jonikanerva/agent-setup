@@ -330,6 +330,10 @@ settings as part of a delivery task.
 | `STACK-PY.md`       | Home Assistant custom integrations                               |
 | `STACK-TEMPLATE.md` | A project without a matching example                             |
 
+The host contracts read `STACK.md` by section, not in full: §0, §3, §7, §8,
+and §13 before a delivery edit, each other section that the task touches,
+and §14 and §15 for review and release.
+
 Profiles are starting points, not universal product restrictions. Review
 versions and fit at adoption. Concrete technology belongs only in `STACK.md`.
 Each profile ends every reject-list entry with how it is enforced: a compiler

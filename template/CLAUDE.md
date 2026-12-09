@@ -1,14 +1,15 @@
 @DOCTRINE.md
 @VISION.md
-@STACK.md
 
 # CLAUDE.md — operating contract for Claude Code
 
 ## Project authority
 
 This project adopts `DOCTRINE.md`. The imports above load
-`DOCTRINE.md`, `VISION.md`, and `STACK.md`. Read all three and this contract
-before starting delivery work. Reuse context already read. Search `docs/adr/`
+`DOCTRINE.md` and `VISION.md`. Read both and this contract before starting
+delivery work. Read `STACK.md` by section, not in full. Before a delivery edit, read
+§0, §3, §7, §8, and §13. Read each other section that the task touches.
+Read §14 and §15 for review and release. Reuse context already read. Search `docs/adr/`
 and read relevant decisions only when they affect the task. The issue or user
 request supplies the scope.
 
