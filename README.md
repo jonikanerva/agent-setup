@@ -335,8 +335,8 @@ settings as part of a delivery task.
 | `STACK-TEMPLATE.md` | A project without a matching example                             |
 
 The host contracts read `STACK.md` by section, not in full: §0, §3, §7, §8,
-and §13 before a delivery edit, each other section that the task touches,
-and §14 and §15 for review and release.
+and §13 before delivery work, including review, each other section that the
+task touches, and also §14 and §15 for review and release.
 
 Profiles are starting points, not universal product restrictions. Review
 versions and fit at adoption. Concrete technology belongs only in `STACK.md`.

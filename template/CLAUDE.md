@@ -7,11 +7,12 @@
 
 This project adopts `DOCTRINE.md`. The imports above load
 `DOCTRINE.md` and `VISION.md`. Read both and this contract before starting
-delivery work. Read `STACK.md` by section, not in full. Before a delivery edit, read
-§0, §3, §7, §8, and §13. Read each other section that the task touches.
-Read §14 and §15 for review and release. Reuse context already read. Search `docs/adr/`
-and read relevant decisions only when they affect the task. The issue or user
-request supplies the scope.
+delivery work. Read `STACK.md` by section, not in full. Before delivery
+work, including review, read §0, §3, §7, §8, and §13. Read each other
+section that the task touches. For review and release, also read §14 and
+§15. Reuse context already read. Search `docs/adr/` and read relevant
+decisions only when they affect the task. The issue or user request
+supplies the scope.
 
 `VISION.md` owns product intent. `DOCTRINE.md` owns quality, delegated
 responsibility, and escalation. `STACK.md` owns concrete technology,
