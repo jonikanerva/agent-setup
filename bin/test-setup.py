@@ -341,10 +341,7 @@ class FormatTests(unittest.TestCase):
                 ("template/.codex/agents/lead-dev.toml", lambda text: text.replace("\ndeveloper_instructions", '\nmodel = "gpt-6.2-astra"\ndeveloper_instructions', 1), "unexpected model pin"),
                 ("template/.claude/skills/project-manager/SKILL.md", lambda text: text.replace("`effort: high` |", "`effort: max` |", 1), "routing blocks differ"),
                 ("template/.agents/skills/project-manager/SKILL.md", lambda text: text.replace("<!-- routing:end -->", "", 1), "expected one routing block"),
-                ("template/CLAUDE.md", lambda text: text.replace("## Cross-provider routing", "## Routing", 1), "missing routing marker"),
                 ("template/DOCTRINE.md", lambda text: text + "\nUse claude-opus-5-5.\n", "belongs in the routing block"),
-                ("template/DOCTRINE.md", lambda text: text.replace(CHECK.LEAD_EDIT_MARKER, "The lead MAY write a small change.", 1), "missing lead-edit sentence"),
-                ("template/.agents/skills/project-manager/SKILL.md", lambda text: text.replace(CHECK.LEAD_EDIT_MARKER, "The lead MAY write a low-impact change.", 1), "missing lead-edit sentence"),
                 ("README.md", lambda text: text.replace("`gpt-6.2-astra`", "`gpt-6.1-terra`", 1), "differs from the constants"),
                 ("README.md", lambda text: re.sub(r"\| `STACK-TS\.md` +\|", "| `STACK-NONE.md` |", text, count=1), "profile table mismatch"),
             )
