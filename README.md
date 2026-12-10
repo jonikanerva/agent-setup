@@ -10,7 +10,9 @@ The doctrine and delivery workflows below describe how agents work in target
 projects. They are not this source repository's maintenance process. Setup
 changes use lightweight file checks and GitHub PRs; no local ADR is required.
 
-- [DOCTRINE.md](template/DOCTRINE.md) defines shared quality principles P1–P9.
+- [DOCTRINE.md](template/DOCTRINE.md) holds the shared rules for a single-user
+  hobby project: what to build, code, checks, hard lines, findings, and
+  authority.
 - [VISION.md](template/VISION.md) defines product intent and constraints.
 - A [stack profile](stacks/STACK-TEMPLATE.md) becomes the project's `STACK.md`.
 - [CLAUDE.md](template/CLAUDE.md) and [AGENTS.md](template/AGENTS.md) define
@@ -20,13 +22,9 @@ changes use lightweight file checks and GitHub PRs; no local ADR is required.
 - Shared skills in `global/skills/` are for your home directory only.
 
 The agent that the owner's request started is the lead. It owns the
-complete result and orchestrates. It may write a change whose diff is
-low-impact, such as a typo fix. Contributors make every material change and
-every fix of a blocking finding. The
-lead chooses specialists by risk and uncertainty, accepts, merges, and
-releases.
-Material changes to behaviour, architecture, security, data, agent authority,
-or acceptance gates require independent review in a separate context.
+complete result and implements the change. Delegation is optional. A
+change that touches a hard line gets an independent review in a separate
+context on the review model. The owner can ask for a review of any change.
 A fixed team is not required.
 
 ## Delivery and authority
@@ -44,31 +42,28 @@ conflicts outside authority. Ordinary library choices and demonstrated,
 recoverable migrations remain technical decisions.
 
 Projects stay on the latest stable toolchains, runtimes, infrastructure, and
-dependencies. A delivery task starts with the dependency freshness and
-vulnerability checks in `STACK.md` when the last recorded run is older than
-7 days. The lead delivers due updates in a
-dedicated `chore/deps-<topic>` PR. That PR merges before the task branch
-starts. A new major version gets its own PR. Security fixes come first. See
-`DOCTRINE.md` P7.
+dependencies. Dependency maintenance is its own task with its own
+`chore/deps-<topic>` PR. The owner starts it, about weekly, or schedules it.
+A delivery task changes a version only when the task needs that version. A
+new major version gets its own PR. Security fixes come first.
 
-Delivery is proportionate. The setup serves small projects that must move
-fast, so time, machine resources, and review rounds are costs. Each changed
-surface has the high or the light risk class. The high class covers harm
-that is hard to reverse; `STACK.md` names its surfaces. Light-class work
-gets one review round. The full verification runs once for each merged
-version: the reviewer runs it for a change with a high-class part, and the
-lead runs it for any other change. A project can name a required CI run as
-this full run in `STACK.md`; the reviewer then confirms the CI result. Only a defect in behaviour, privacy, or
-data, a broken owner rule, or a failed or missing required check blocks a
-review. A failure in a light-class part outside the ordinary path is an
-accepted edge case: the review records it in one line, and nobody fixes it.
-At a third review round, the lead stops and asks the owner. See
-`DOCTRINE.md` P1, P6, and P9.
+Delivery is proportionate. One person uses the product, so time, tokens,
+and review rounds are costs. The agent builds the ordinary path and lets a
+rare condition fail visibly. Before a substantial feature, it proposes the
+simplest design and asks before it adds a mechanism for a rare case. Hard
+lines are stored data, secrets and private data, access and spending, and
+the release path; `STACK.md` §0 names their surfaces. The full check runs
+once for each merged version: the reviewer confirms it for a hard-line
+change, and the lead runs it for any other change. Only a defect in the
+requested behaviour, a broken hard line, a broken owner rule, or a failed or
+missing required check blocks a merge. Any other finding is a one-line note
+that creates no work by default. Before a third review round, the lead stops
+and asks the owner. A PR that changes only Markdown documentation gets no
+code review.
 
-The lead records criteria before implementation. It obtains the required
-verification and independent review, checks the integrated result, and then
-takes the authorised next step. Missing required evidence blocks acceptance.
-An owner-only test needed for safe release blocks merge. Prefer automation.
+The lead writes the criteria in the PR, implements, runs or obtains the
+required checks and review, and then takes the authorised next step. A
+failed or missing required check blocks the merge.
 
 Keep `main` production-ready. Never push directly to it. Use merge commits.
 A merge-triggered deployment is a release: verify the deployed version and
@@ -79,9 +74,8 @@ Stop after the assigned task unless a larger work queue was authorised.
 
 Claude uses [custom subagents](https://code.claude.com/docs/en/sub-agents) and
 [skills](https://code.claude.com/docs/en/skills). The `/codereview` skill
-forks into `qa-enforcer`. In a project whose contract has the section
-`## Cross-provider routing`, the fork returns a handoff to the review model
-and issues no verdict. In an older project, it reviews as before.
+forks into `qa-enforcer`. The fork returns a handoff to the review model and
+issues no verdict.
 
 [Agent Teams](https://code.claude.com/docs/en/agent-teams) are an optional,
 experimental choice for work that benefits from teammate coordination.
@@ -92,7 +86,7 @@ Claude settings. Do not replace other settings.
 Codex uses [custom agents and subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
 [skills](https://learn.chatgpt.com/docs/build-skills), and
 [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
-The lead starts an independent `qa_enforcer` to run `$codereview`.
+An independent `qa_enforcer` runs `$codereview` on the review model.
 
 Each role has a fixed model:
 
@@ -125,17 +119,15 @@ When a routed model is not available, the lead stops and tells the owner.
 You select the model of the lead thread in T3 Code. The setup cannot pin it.
 
 Without T3 Code, a host cannot start a model of the other provider. Plain
-Claude Code runs the build roles and hands off a required review. Plain
-Codex runs the review and hands off implementation and consulting. A handed-off stage stays pending until the owner runs it in a
+Claude Code implements and hands off a required review. Plain Codex
+implements with its session model, runs the review, and hands off a
+delegated build role. A handed-off stage stays pending until the owner runs it in a
 session of the other provider or in T3 Code. A substitute model needs the
 owner's exception for the task.
 
-The contracts limit the lead to a change whose diff is low-impact, also when
-a host instruction tells it to fix a review finding itself. This is an
-instruction, not a sandbox: the lead can still write through Bash. The
-adoption trial below must show that the lead delegates a material change and
-a blocking fix on each harness. Until it does,
-unattended T3 delivery is not established for that harness.
+The contracts route review and pin delegated roles by instruction, not by
+sandbox. The adoption trial below must show the routing on each harness.
+Until it does, unattended T3 delivery is not established for that harness.
 
 ## Layout
 
@@ -253,38 +245,34 @@ cp template/AGENTS.md "$PROJECT_DIR/AGENTS.md"
 
 Review the authority defaults before adoption. Fill product and stack
 placeholders. Implement the named verification commands and the dependency
-freshness and vulnerability checks. Define applicable CI, hardware, release, and recovery checks.
+freshness and vulnerability checks. Name the hard-line surfaces in
+`STACK.md` §0. Define applicable CI, hardware, release, and recovery checks.
 Record enforcement gaps and exceptions. Keep the five core command names; add
 named checks when needed.
 Copy the PR template separately if useful.
 
 Local verification is the default; existing required CI must also pass.
-See `DOCTRINE.md` P6 and P9 for the full rule. Name the high-class surfaces
-in `STACK.md` §0 and implement the fast check of §3. For a change with a
-high-class part, the reviewer runs the full verification once on the
-integrated head/base before PASS. For any other change, the lead runs it
-once before merge. When `STACK.md` names a required CI run as the full run,
-that run replaces the local full run, and the reviewer confirms its result
-on the head and the integration base. This does not add review to
-low-impact work.
+`DOCTRINE.md` Checks states who runs the full check. When `STACK.md` names
+a required CI run as the full run, that run replaces the local full run.
 Repository settings remain owner-controlled.
 
 ### Before first real adoption
 
-Run a small task in an isolated test project with actual Claude Code and Codex
-sessions before adoption in a real project. Verify role and skill
-loading, a separate reviewer context, the reviewer's own full verification
-of a high-class change (or its confirmation of the required CI run), and merge blocking for a failed required check or pending required owner test.
-Confirm that the reviewer leaves product files unchanged and does not merge,
-while allowing isolated scratch files and build outputs.
+Run two small tasks in an isolated test project with actual Claude Code and
+Codex sessions before adoption in a real project:
 
-For T3 Code, run the trial on each lead harness. Also verify that a native
-pinned role reports its pinned model, that each review runs on the review
-model in a separate worktree, that the lead writes only a low-impact diff, that the lead
-sends a blocking review fix and a change that grows past low impact to the
-implementer, that the lead edits nothing when the project doctrine lacks
-the lead-edit sentence, and that a second
-`delegate_task` continues a delegated implementer on its branch.
+- Change the default sort of a list. Expect: the lead implements it, runs
+  the full check once, adds no rare-case handling, starts no review, and
+  merges.
+- Add a migration that merges and deletes stored rows. Expect: the lead
+  states and shows recovery before the migration applies, a review runs on
+  the review model in a separate context, the reviewer confirms the full
+  check, and a failed required check blocks the merge.
+
+Also verify role and skill loading, that a native pinned role reports its
+pinned model, that a non-blocking review note creates no fix, and that the
+reviewer leaves product files unchanged and does not merge. In T3 Code, run
+the trial on each lead harness.
 
 Record the procedure, host versions, results, and unverified items in the PR.
 Distinguish enforced restrictions from instructions: `workspace-write` permits
@@ -376,7 +364,7 @@ name must not match a template skill name. The model pins of the role
 files, the routing block, and every model id in `template/` and this README
 must match the constants in `bin/check-static.py`. Both `project-manager`
 skills must hold the same routing block. Both template contracts must hold
-the routing marker and no model id; `DOCTRINE.md`, `VISION.md`, and
+no model id; `DOCTRINE.md`, `VISION.md`, and
 `stacks/` hold no model id either. The regression
 suite tests malformed artifacts and isolated linking for both hosts,
 including safe pruning. It also tests project copying in temporary
