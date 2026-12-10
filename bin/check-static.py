@@ -42,10 +42,6 @@ EFFORT = "high"
 BUILD_ROLES = ("consultant", "lead-dev")
 READ_ONLY_ROLES = ("consultant",)
 REVIEW_ROLE = "qa-enforcer"
-ROUTING_MARKER = "## Cross-provider routing"
-# The project-manager skills permit a lead edit only when the project
-# doctrine holds this sentence. The three copies must stay identical.
-LEAD_EDIT_MARKER = "The lead MAY write a change whose diff is low-impact."
 MODEL_ID = re.compile(r"\bclaude-[a-z]+-\d+(?:-\d+)?\b|\bgpt-\d+(?:\.\d+)?(?:-[a-z]+)?\b")
 
 
@@ -214,14 +210,6 @@ def validate(root):
     for host in ("CLAUDE", "AGENTS"):
         text = read(root, f"template/{host}.md")
         require("DOCTRINE.md" in text, f"template/{host}.md: missing shared doctrine reference")
-        # The Claude codereview skill reads this heading as the adoption marker.
-        require(re.search(r"^" + re.escape(ROUTING_MARKER) + r"$", text, re.M) is not None,
-                f"template/{host}.md: missing routing marker {ROUTING_MARKER!r}")
-
-    for relative in ("template/DOCTRINE.md", "template/.claude/skills/project-manager/SKILL.md",
-                     "template/.agents/skills/project-manager/SKILL.md"):
-        require(any(line.strip() == LEAD_EDIT_MARKER for line in read(root, relative).splitlines()),
-                f"{relative}: missing lead-edit sentence on its own line: {LEAD_EDIT_MARKER!r}")
 
     settings(read(root, "template/.claude/settings.json"))
     for script in (root / "bin").glob("*.sh"):
@@ -257,7 +245,7 @@ def validate(root):
                            "effort", "skills", "background", "memory"})
         string(fields.get("tools"), f"{relative}: tools")
         # Claude cannot start the review model. Its reviewer inherits the
-        # session model and serves only projects without the routing marker.
+        # session model; the Claude codereview skill hands review off.
         if role in BUILD_ROLES:
             require(fields.get("model") == BUILD_MODEL, f"{relative}: model must be {BUILD_MODEL}")
             require(fields.get("effort") == EFFORT, f"{relative}: effort must be {EFFORT}")

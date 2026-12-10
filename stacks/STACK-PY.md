@@ -4,7 +4,7 @@
 >
 > **Normative.** `MUST`, `MUST NOT`, `SHOULD`, and `MAY` are binding as written. When this document conflicts with product scope, `VISION.md` decides product intent and this file decides implementation mechanics. When it conflicts with Home Assistant's own developer rules or the [Integration Quality Scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/), **Home Assistant wins** — surface the conflict before deviating.
 
-Use with `DOCTRINE.md` (P1–P9) and the selected host contract. This is an
+Use with `DOCTRINE.md` and the selected host contract. This is an
 example profile, not evidence that a project has implemented its checks. On
 adoption, confirm its scope, pin versions, define each command, and complete
 §14–15. Record exclusions and gaps. A profile does not grant merge or release
@@ -14,12 +14,16 @@ authority beyond the adopted project contract.
 
 ## 0. Project shape
 
-- **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
+- **Hard-line surfaces** (`DOCTRINE.md` → Hard lines). Examples; replace them on adoption:
+  - Stored data that the app cannot fetch again: config entries and `Store` data.
+  - Secrets and private data: credentials in the config entry, diagnostics output.
+  - Access control and spending: device control actions, paid upstream API calls.
+  - The release path and its checks: the HACS tag release and its validators.
+- A hard line is about the consequence, not the file path.
 
 - **Shape:** Home Assistant custom integration (a `custom_components/<domain>/` package), installed via HACS, not a standalone app.
 - **Critical execution path:** the Home Assistant **asyncio event loop**. It is single-threaded and shared with the entire instance; blocking it degrades every integration and the UI. This is the direct analog of "the main actor / one display frame" (Swift) and "the per-request hot path" (TS) — the event loop is sacred and MUST NOT block.
-- **Applicable states:** every entity handles awaiting-first-data, success, empty, degraded, offline, error (plus product-specific). In HA these map to coordinator status (`last_update_success`), entity `available`, and `unknown` / `unavailable` states — not to ad-hoc flags scattered across platforms.
+- **Applicable states:** handle the loading, empty, and error states the owner can meet for that entity. In HA these map to coordinator status (`last_update_success`), entity `available`, and `unknown` / `unavailable` states — not to ad-hoc flags scattered across platforms.
 - **Recommended repository layout:**
 
 ```txt
@@ -142,7 +146,7 @@ Bootstrap the environment with `mise install` (provisions the pinned tools/runti
 
 ## 6. Approved dependencies
 
-Prefer Home Assistant capabilities. Assess each added library's necessity, provenance, maintenance, licence, transitive cost, and replacement cost in the PR. Routine library choices are within lead authority; new providers, external data transfers, costs, or material lock-in need owner approval. For this profile, every runtime dependency MUST be listed in `manifest.json → requirements`, **version-pinned exactly** (`==`), published on PyPI, and ideally pure-Python (wheels for HA's platforms). `hassfest` validates the manifest; locally verify declared requirements and imported runtime dependencies.
+Prefer Home Assistant capabilities. Each new dependency needs a one-line reason. Routine library choices are within lead authority; new providers, external data transfers, costs, or material lock-in need owner approval. For this profile, every runtime dependency MUST be listed in `manifest.json → requirements`, **version-pinned exactly** (`==`), published on PyPI, and ideally pure-Python (wheels for HA's platforms). `hassfest` validates the manifest; locally verify declared requirements and imported runtime dependencies.
 
 **Runtime (`manifest.json → requirements`):**
 
@@ -165,13 +169,13 @@ Prefer Home Assistant capabilities. Assess each added library's necessity, prove
 | `syrupy`                                | stable, explicit semver | Snapshot tests for diagnostics/entity states |
 | `freezegun`                             | stable, explicit semver | Deterministic time in tests                  |
 
-New runtime entries require a `STACK.md` PR (or ADR) with rationale, owner, approver, and date — and a `hassfest`-clean manifest.
+A new runtime entry needs a one-line reason in the table above and a `hassfest`-clean manifest.
 
 ---
 
 ## 7. Stack-specific reject-list additions
 
-Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (§13).
 
 - **Blocking the event loop:** synchronous `requests`, `open()`/file I/O, `time.sleep`, blocking device SDKs, or any CPU-bound loop called directly from a coroutine. Route blocking work through `hass.async_add_executor_job`. Enforced by: Ruff `ASYNC210` (blocking HTTP call), `ASYNC230` (blocking `open`), and `ASYNC251` (`time.sleep`) in coroutines. Other blocking SDKs and CPU-bound loops are review only.
 - **Creating your own `aiohttp.ClientSession`** — use `async_get_clientsession(hass)`. Enforced by: review only.
@@ -249,78 +253,44 @@ require every role to repeat the same lookup or assume host-specific tools.
 
 ## 13. Scoped exceptions
 
-Do not weaken a rule or check to make a change pass. The responsible lead
-resolves exceptions within project authority, with an independent reviewer.
-The change author must not approve their own weaker acceptance or checks.
-Escalate changes beyond that authority and unresolved material risks to the
-owner. Record significant design decisions separately in concise `docs/adr/`
-files. Read them when relevant; keep backlog and change history in GitHub.
+Do not weaken a rule or check to make a change pass. Only the owner approves
+an exception. Record each lasting exception as one row. No ADR is required.
 
-| Rule / scope | Reason and consequences | Compensating evidence | Responsible lead / reviewer / approval | Expiry or reassessment |
-| ------------ | ----------------------- | --------------------- | -------------------------------------- | ---------------------- |
-| _(none)_     | —                       | —                     | —                                      | —                      |
+| Rule or check (scope) | Reason (substitute evidence, approving PR) | Expiry or reassessment condition |
+| --------------------- | ------------------------------------------ | -------------------------------- |
+| _(none)_              | —                                          | —                                |
 
 ---
 
 ## 14. Applicability and evidence
 
-On adoption, fill in local commands, environments, known gaps, and any
-existing required CI jobs. P1–P9 refer to `DOCTRINE.md`. Run required tests
-and the full `$VERIFY_CMD` locally for the exact mergeable version against
-the current integration base. Failed or missing required local checks block
-merge. Existing required CI must also pass; follow `DOCTRINE.md` P6 and
-the local host contract for the full verification and CI policy.
-To make a required CI run the full run (`DOCTRINE.md` P6), name that run
-in §3; the local full run is then the fallback.
-Keep this matrix current. Assign each applicable check a phase:
-before merge or after release. Missing pre-merge evidence blocks merge;
-missing post-release evidence blocks a claim of successful release. A future
-production deployment is not a prerequisite for approving its PR.
-Do not report full acceptance from a local subset. Record results for the exact commit and
-environment; missing required evidence blocks acceptance without a reviewed
-§13 exception. Reviewers assess whether checks detect meaningful violations.
-Apply P6 to material claims: retain procedures or scripts,
-safe inputs or reconstruction steps, expected outcomes, and results. Link the
-evidence location from the PR. Trace expectations to original requirements,
-independent source evidence, or labelled provisional assumptions. Passing a
-test of an assumption does not establish its validity. Include challenge
-cases beyond supplied examples. Report unrepeatable claims and their limits;
-they cannot count as passed required checks.
+Evidence for a change is these checks and a test of the promised behaviour
+(`DOCTRINE.md` → Checks). Run the fast check while you work. Run the full
+check once on the version to merge: the required CI run named here, or
+`$VERIFY_CMD`. A failed or missing required check blocks the merge. An
+unavailable tool is a gap, not a pass.
 
-For §14–15, a release, monitoring, migration, or recovery item may be
-`not applicable` with a short reason tied to project purpose. A CLI or library
-label does not waive these duties as a group. An unsupported tool is a gap,
-not a reason to claim the requirement does not apply.
-
-| Doctrine / applicability             | Required evidence                                                                                                                                                    | Environment / gap to resolve                                                                                                       |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| P1, P6: every task                   | Acceptance criteria, material failure cases, assumptions, and their check mapping in the issue or PR                                                                 | Lead prepares; independent review for material changes                                                                             |
-| P2–P5: changed code and dependencies | Strict types, format/lint, module-boundary checks, boundary validation, deterministic tests, dependency rationale                                                    | Required locally; existing required CI also passes; declare checks that rely on review                                             |
-| P5–P6: changed data boundaries       | Meaning-preserving normalisation; declared independent-item or atomic failure containment; tests for transformations, mixed valid/invalid items, and atomic failures | Preserve decision-relevant distinctions, precision, and uncertainty; test containment per boundary, not a universal skip policy    |
-| P3, P7: security and dependencies    | Gitleaks; vulnerability scans covering `uv.lock` and resolved runtime requirements; Ruff security rules plus applicable static-security analysis                     | Wire pinned tools into `mise run verify`; name scanners/rules and unsupported surfaces on adoption                                 |
-| P5–P7: HA integration                | Setup/unload/reload, config and reauth flows, unavailable states, diagnostics redaction, migration/recovery tests; hassfest and HACS validation                      | Local pytest and applicable validators against declared HA versions; existing required CI also passes; record device-only evidence |
-| P7: release and recovery             | Before merge: release readiness and migration/recovery evidence. After release: deployed version and required health/smoke results (§15)                             | Target environment; a successful build does not prove release success                                                              |
-| P8–P9: material changes              | Current setup instructions, significant ADRs, independent review of the integrated result, explicit limitations                                                      | Separate reviewer context; no read-all-ADR prerequisite                                                                            |
+- **Fast check:** `mise run light`.
+- **Full check:** `mise run verify`, or the required CI run: `<CI job name, or none>`.
+- **Security:** Gitleaks, `pip-audit`, `osv-scanner`, and Ruff security rules in `mise run verify`.
+- **HA integration:** pytest for the promised behaviour, `hassfest`, and HACS validation. Migration and recovery tests when stored data changes.
+- **Release:** after release, the deployed version and the §15 health or smoke check.
 
 ### Example check configuration
 
-These tools and numeric limits are examples, not universal mandates. On
-adoption, select and justify the applicable checks, scope, and acceptance
-conditions. Record required checks in the §3 entry points; optional example
-tools need the normal dependency assessment. Do not lower an adopted gate
-merely to make a change pass. Existing §13 exception rules still apply.
+These tools are examples. On adoption, select the checks that apply and wire
+them into §3. Do not lower an adopted check to make a change pass.
 
-| Check                 | Tool                                                                                        | Threshold / acceptance condition                                                            | Principle |
-| --------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------- |
-| Formatting            | Ruff format check                                                                           | No format differences                                                                       | P3, P8    |
-| Types                 | mypy with §1 strict settings                                                                | No type errors or new warnings                                                              | P3        |
-| Lint                  | Ruff, including selected security rules                                                     | No violations of selected rules                                                             | P3, P7    |
-| Complexity            | [Ruff C901](https://docs.astral.sh/ruff/settings/#lint_mccabe_max-complexity)               | Example: McCabe complexity ≤ 10 per function                                                | P3, P4    |
-| Dead code             | Ruff F401/F841; [Vulture](https://github.com/jendrikseipp/vulture) if selected              | No unexplained unused-code findings; retain verified HA callbacks                           | P3, P7    |
-| Dependency directions | [Import Linter](https://import-linter.readthedocs.io/en/stable/contract_types/) if selected | No forbidden model/API/platform import edges                                                | P4        |
-| Secrets               | Gitleaks over declared source/history scope                                                 | No confirmed exposed secrets                                                                | P3, P7    |
-| Vulnerabilities       | [pip-audit](https://github.com/pypa/pip-audit) on resolved dev and runtime environments     | All findings triaged; none violate the project's declared security acceptance               | P2, P7    |
-| Tests                 | pytest with HA fixtures; local manifest/repository validators                               | Required lifecycle, config, redaction, data and failure cases pass for declared HA versions | P5, P6    |
+| Check                 | Tool                                                                                        | Threshold / acceptance condition                                              |
+| --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Formatting            | Ruff format check                                                                           | No format differences                                                         |
+| Types                 | mypy with §1 strict settings                                                                | No type errors or new warnings                                                |
+| Lint                  | Ruff, including selected security rules                                                     | No violations of selected rules                                               |
+| Dead code             | Ruff F401/F841; [Vulture](https://github.com/jendrikseipp/vulture) if selected              | No unexplained unused-code findings; retain verified HA callbacks             |
+| Dependency directions | [Import Linter](https://import-linter.readthedocs.io/en/stable/contract_types/) if selected | No forbidden model/API/platform import edges                                  |
+| Secrets               | Gitleaks over declared source/history scope                                                 | No confirmed exposed secrets                                                  |
+| Vulnerabilities       | [pip-audit](https://github.com/pypa/pip-audit) on resolved dev and runtime environments     | All findings triaged; none violate the project's declared security acceptance |
+| Tests                 | pytest with HA fixtures; local manifest/repository validators                               | Required cases pass for declared HA versions                                  |
 
 Ruff's unused checks do not find every dead declaration. Dynamic HA discovery
 can confuse dead-code and import analysis. Review registered entry points and
@@ -330,23 +300,21 @@ checks as gaps; an unavailable required check still blocks merge.
 Pin scanner versions and configuration with the project tools. Scanners must
 redact findings. Do not send source or dependency data to a new
 external provider without the required authorization. An unavailable scanner
-is a recorded gap, not a successful check. Select proportionate property,
-mutation, and coverage analysis when it tests a named risk; scores do not
-replace behavioural evidence.
+is a recorded gap, not a successful check. Use property, mutation, or
+coverage analysis only when the request or a hard line needs it.
 
 ---
 
 ## 15. Release, recovery, and maintenance
 
-Apply §14's purpose-based applicability assessment to each item below.
-Record a short reason for each `not applicable` item; retain the relevant
-distribution, compatibility, diagnosis, and data obligations.
+Mark an item below `not applicable` with a short reason tied to the project
+purpose.
 
 - **Release:** declare the HACS/tag release process, supported HA range, release artifact, and required permissions. Record whether `main` triggers publication.
 - **Observe:** test clean installation and upgrade, config-entry setup, a representative entity/action, and error diagnostics on the declared HA release.
 - **Recover:** retain a compatible integration version and verify HA/config-entry backup restoration. Test migrations and downgrade limits; do not advise downgrading a schema without evidence.
 - **Data:** document config-entry and Store retention/removal, credential handling, and diagnostic redaction. Owner device checks are exceptional; prefer a repeatable simulated service or fixture.
-- **Dependencies:** apply `DOCTRINE.md` P7. Target the latest stable Home Assistant release and its Python version. A runtime requirement pin must stay compatible with the versions that Home Assistant release pins. Record each infrastructure component, for example a database, cache, message broker, object storage, or container base image, with its version in each environment. Keep test and production on the same major version.
+- **Dependencies:** follow `DOCTRINE.md` → Dependencies. Target the latest stable Home Assistant release and its Python version. A runtime requirement pin must stay compatible with the versions that Home Assistant release pins. Record each infrastructure component, for example a database, cache, message broker, object storage, or container base image, with its version in each environment. Keep test and production on the same major version.
 
 The responsible lead verifies the integrated release within the adopted
 project authority. Main remains production-ready. Added cost, a new provider

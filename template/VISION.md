@@ -14,7 +14,8 @@
 
 ## Audience and environment
 
-<Who uses it, where it runs, and the conditions that affect success.>
+One person, the owner, uses this product.
+<Where it runs, and the ordinary conditions of use that affect success.>
 <Material constraints: compatibility, accessibility, privacy, or operating context.>
 
 ## Core Principles

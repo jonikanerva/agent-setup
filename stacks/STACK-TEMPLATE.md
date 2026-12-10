@@ -3,18 +3,22 @@
 > **Template — copy to your project as `STACK.md` and replace every `<…>` placeholder.**
 > `<One-sentence summary: language + frameworks + build tooling.>`
 >
-> `DOCTRINE.md` defines P1–P9. The selected host contract defines agent operation and authority. This file gives their concrete application: types, boundaries, commands, budgets, release controls, and evidence. Define all five `$*_CMD` variables in §3. Complete §14–15 before adoption. This profile does not grant authority beyond the project contract.
+> `DOCTRINE.md` holds the shared rules. The selected host contract defines agent operation and authority. This file gives their concrete application: types, boundaries, commands, budgets, release controls, and evidence. Define all five `$*_CMD` variables in §3. Complete §14–15 before adoption. This profile does not grant authority beyond the project contract.
 
 ---
 
 ## 0. Project shape
 
-- **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
+- **Hard-line surfaces** (`DOCTRINE.md` → Hard lines):
+  - Stored data that the app cannot fetch again: `<tables, files, or stores>`.
+  - Secrets and private data: `<credentials, private fields, logs>`.
+  - Access control and spending: `<auth checks, paid API calls>`.
+  - The release path and its checks: `<deploy pipeline, required CI jobs>`.
+- A hard line is about the consequence, not the file path.
 
 - **Shape:** `<UI app | backend service | CLI | library | …>`
 - **Critical execution path:** `<the surface that must never block — UI thread / event loop / request hot path>`
-- **Applicable states:** `<the states every visible surface handles — commonly awaiting-first-data, success, empty, degraded, permission-blocked, offline, error, plus product-specific>`
+- **Applicable states:** Handle the loading, empty, and error states the owner can meet in that view. `<product-specific states, if any>`
 - **Recommended repository layout:** `<optional — a directory sketch with module responsibilities and permitted dependency directions; each layer needs a current purpose>`
 
 ---
@@ -58,7 +62,7 @@ All five variables MUST be defined — every skill and agent dereferences them. 
 | `$TEST_CMD`   | `<…>`                                                                              |
 | `$VERIFY_CMD` | `<one command: format-check → lint/type/security checks → build → required tests>` |
 
-Name additional checks below. `DOCTRINE.md` P7 requires the dependency freshness and vulnerability checks.
+Name additional checks below. A dependency maintenance task uses the freshness and vulnerability checks.
 
 - **Fast check:** `<one command for development: the static checks and the tests that need no network, container, or external service; it does not replace $VERIFY_CMD>`
 - **Tests that CI does not run:** `<each required test outside CI and the surface that triggers it, or none>`
@@ -69,6 +73,8 @@ Name additional checks below. `DOCTRINE.md` P7 requires the dependency freshness
 ---
 
 ## 4. Performance budgets
+
+Targets. Measure one when the request, `VISION.md`, or a §14 check names it.
 
 - **Critical-path budget:** `<frame time / request p99 / event-loop stall limit>`
 - **Cold start:** `<…>`
@@ -88,7 +94,7 @@ Name additional checks below. `DOCTRINE.md` P7 requires the dependency freshness
 
 ## 6. Approved dependencies
 
-Prefer supported platform capabilities. Record each added dependency's need, provenance, maintenance, licence, transitive cost, and replacement cost in the PR. Record significant decisions in `docs/adr/`. The lead can approve routine libraries within project authority; new providers, external data transfers, costs, or material lock-in need owner approval.
+Prefer supported platform capabilities. Each new dependency needs a one-line reason. The lead can approve routine libraries within project authority; new providers, external data transfers, costs, or material lock-in need owner approval.
 
 | Dependency | Version | Why it earns its place | Approver | Date  |
 | ---------- | ------- | ---------------------- | -------- | ----- |
@@ -100,7 +106,7 @@ Prefer supported platform capabilities. Record each added dependency's need, pro
 
 Hard rules for this stack; the code-review workflow checks applicable entries. End each entry with `Enforced by:` and the mechanism: a compiler or type-checker setting, a named lint rule, a test, or `review only`. Name only a mechanism that exists in this stack's tools; when unsure, write `review only`. When an entry has several parts, mark each part.
 
-Prefer a mechanical check to a prose rule (`DOCTRINE.md` P3). When you add an entry, add its check in the same change. Use `review only` when no practical check exists, and record the entry as an enforcement gap in §14. A mechanism named here must be enabled in the project's checks (§3, §14). A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+Prefer a mechanical check to a prose rule. When you add an entry, add its check in the same change. Use `review only` when no practical check exists. A mechanism named here must be enabled in the project's checks (§3, §14). A narrow inline reason names the constraint. It does not grant a deviation (§13).
 
 - `<the type / concurrency escape hatches that are banned without an inline justification naming the underlying-API constraint>`. Enforced by: `<lint rule, compiler setting, or review only>`.
 - `<the banned debug-output calls>`. Enforced by: `<lint rule or review only>`.
@@ -128,7 +134,7 @@ Prefer a mechanical check to a prose rule (`DOCTRINE.md` P3). When you add an en
 
 ## 10. Time & timezones
 
-Apply P5 according to meaning. Calendar values are not necessarily instants.
+Choose the time type by meaning. Calendar values are not necessarily instants.
 
 - **Instant:** `<absolute instant type; UTC wire and storage format>`.
 - **Calendar value:** `<date-only / local-time types; explicit calendar and IANA zone when conversion to an instant is required>`.
@@ -140,10 +146,10 @@ Apply P5 according to meaning. Calendar values are not necessarily instants.
 
 ## 11. Design guidelines & UX thresholds _(optional — UI-facing projects)_
 
-_Declare the platform's design authority and the documented numeric thresholds that the UX check must exercise at the threshold. Remove this section for projects with no user-facing surface._
+_Declare the platform's design authority and the documented numeric thresholds to design to. Remove this section for projects with no user-facing surface._
 
 - **Design authority:** `<the platform's design guidelines, e.g. Apple HIG, Material Design, WCAG>`
-- **Documented thresholds to exercise at the threshold:** `<component → threshold, e.g. "dialog option count → verified platform limit, source and test case">`
+- **Documented thresholds to design to:** `<component → threshold, e.g. "dialog option count → verified platform limit and source">`
 - **Input paths:** `<what must stay fully operable — keyboard / pointer / touch / screen reader>`
 
 ---
@@ -161,78 +167,44 @@ agent has the same tools. Cite relevant sections in the decision or review.
 
 ## 13. Scoped exceptions
 
-Do not weaken a rule or check to make a change pass. The responsible lead
-resolves exceptions within project authority, with an independent reviewer.
-The change author must not approve their own weaker acceptance or checks.
-Escalate changes beyond that authority and unresolved material risks to the
-owner. Record significant design decisions separately in concise `docs/adr/`
-files. Read them when relevant; keep backlog and change history in GitHub.
+Do not weaken a rule or check to make a change pass. Only the owner approves
+an exception. Record each lasting exception as one row. No ADR is required.
 
-| Rule / scope | Reason and consequences | Compensating evidence | Responsible lead / reviewer / approval | Expiry or reassessment |
-| ------------ | ----------------------- | --------------------- | -------------------------------------- | ---------------------- |
-| _(none)_     | —                       | —                     | —                                      | —                      |
+| Rule or check (scope) | Reason (substitute evidence, approving PR) | Expiry or reassessment condition |
+| --------------------- | ------------------------------------------ | -------------------------------- |
+| _(none)_              | —                                          | —                                |
 
 ---
 
 ## 14. Applicability and evidence
 
-On adoption, fill in local commands, environments, known gaps, and any
-existing required CI jobs. P1–P9 refer to `DOCTRINE.md`. Run required tests
-and the full `$VERIFY_CMD` locally for the exact mergeable version against
-the current integration base. Failed or missing required local checks block
-merge. Existing required CI must also pass; follow `DOCTRINE.md` P6 and
-the local host contract for the full verification and CI policy.
-To make a required CI run the full run (`DOCTRINE.md` P6), name that run
-in §3; the local full run is then the fallback.
-Keep this matrix current. Assign each applicable check a phase:
-before merge or after release. Missing pre-merge evidence blocks merge;
-missing post-release evidence blocks a claim of successful release. A future
-production deployment is not a prerequisite for approving its PR.
-Do not report full acceptance from a local subset. Record results for the exact commit and
-environment; missing required evidence blocks acceptance without a reviewed
-§13 exception. Reviewers assess whether checks detect meaningful violations.
-Apply P6 to material claims: retain procedures or scripts,
-safe inputs or reconstruction steps, expected outcomes, and results. Link the
-evidence location from the PR. Trace expectations to original requirements,
-independent source evidence, or labelled provisional assumptions. Passing a
-test of an assumption does not establish its validity. Include challenge
-cases beyond supplied examples. Report unrepeatable claims and their limits;
-they cannot count as passed required checks.
+Evidence for a change is these checks and a test of the promised behaviour
+(`DOCTRINE.md` → Checks). Run the fast check while you work. Run the full
+check once on the version to merge: the required CI run named here, or
+`$VERIFY_CMD`. A failed or missing required check blocks the merge. An
+unavailable tool is a gap, not a pass.
 
-For §14–15, a release, monitoring, migration, or recovery item may be
-`not applicable` with a short reason tied to project purpose. A CLI or library
-label does not waive these duties as a group. An unsupported tool is a gap,
-not a reason to claim the requirement does not apply.
-
-| Doctrine / applicability                | Required evidence                                                                                                                                                    | Environment / gap to resolve                                                                                                    |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| P1, P6: every task                      | Acceptance criteria, material failure cases, assumptions, and their check mapping in the issue or PR                                                                 | Lead prepares; independent review for material changes                                                                          |
-| P2–P5: changed code and dependencies    | Strict types, format/lint, module-boundary checks, boundary validation, deterministic tests, dependency rationale                                                    | Required locally; existing required CI also passes; declare checks that rely on review                                          |
-| P5–P6: changed data boundaries          | Meaning-preserving normalisation; declared independent-item or atomic failure containment; tests for transformations, mixed valid/invalid items, and atomic failures | Preserve decision-relevant distinctions, precision, and uncertainty; test containment per boundary, not a universal skip policy |
-| P3, P7: security and dependencies       | `<pinned secret, dependency-vulnerability, and static-security scanners, commands, and scope>`                                                                       | Local; existing required CI also passes; document unsupported checks and compensating evidence                                  |
-| P5–P7: interfaces and critical journeys | `<integration, contract, UI/accessibility, performance, migration and recovery checks that apply>`                                                                   | `<local test service, simulator or hardware; existing required CI; pending owner checks>`                                       |
-| P7: release and recovery                | Before merge: release readiness and migration/recovery evidence. After release: deployed version and required health/smoke results (§15)                             | Target environment; a successful build does not prove release success                                                           |
-| P8–P9: material changes                 | Current setup instructions, significant ADRs, independent review of the integrated result, explicit limitations                                                      | Separate reviewer context; no read-all-ADR prerequisite                                                                         |
+- **Fast check:** `<the §3 fast check>`.
+- **Full check:** `$VERIFY_CMD`, or the required CI run: `<CI job name, or none>`.
+- **Security:** `<pinned secret, dependency-vulnerability, and static-security scanners in $VERIFY_CMD>`.
+- **Interfaces and journeys:** `<integration, contract, migration, and recovery checks that apply>`. Run a journey check when the request or `VISION.md` names a journey.
+- **Release:** after release, the deployed version and the §15 health or smoke check.
 
 ### Example check configuration
 
-These tools and numeric limits are examples, not universal mandates. On
-adoption, select and justify the applicable checks, scope, and acceptance
-conditions. Record required checks in the §3 entry points; optional example
-tools need the normal dependency assessment. Do not lower an adopted gate
-merely to make a change pass. Existing §13 exception rules still apply.
+These tools are examples. On adoption, select the checks that apply and wire
+them into §3. Do not lower an adopted check to make a change pass.
 
-| Check                 | Tool                                                 | Threshold / acceptance condition                                          | Principle |
-| --------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- | --------- |
-| Formatting            | `<formatter check mode>`                             | `<no differences>`                                                        | P3, P8    |
-| Types                 | `<strict compiler/type checker>`                     | `<no errors or new warnings; identify untyped boundaries>`                | P3        |
-| Lint                  | `<selected ecosystem rules>`                         | `<no rule violations>`                                                    | P3        |
-| Complexity            | `<complexity analyser or explicit review procedure>` | `<justified metric and limit; scope and exclusions>`                      | P3, P4    |
-| Dead code             | `<unused-code analyser>`                             | `<no unexplained findings; dynamic entry points checked>`                 | P3, P7    |
-| Dependency directions | `<module visibility/import checker>`                 | `<no forbidden edges; list unenforced boundaries>`                        | P4        |
-| Secrets               | `<secret scanner and scan scope>`                    | `<no confirmed exposed secrets>`                                          | P3, P7    |
-| Vulnerabilities       | `<resolved-dependency scanner/advisory procedure>`   | `<declared risk threshold; all findings triaged>`                         | P2, P7    |
-| Tests                 | `<unit/integration/critical-flow tools>`             | `<all required cases pass locally; criteria and challenge cases covered>` | P5, P6    |
+| Check                 | Tool                                               | Threshold / acceptance condition                           |
+| --------------------- | -------------------------------------------------- | ---------------------------------------------------------- |
+| Formatting            | `<formatter check mode>`                           | `<no differences>`                                         |
+| Types                 | `<strict compiler/type checker>`                   | `<no errors or new warnings; identify untyped boundaries>` |
+| Lint                  | `<selected ecosystem rules>`                       | `<no rule violations>`                                     |
+| Dead code             | `<unused-code analyser>`                           | `<no unexplained findings; dynamic entry points checked>`  |
+| Dependency directions | `<module visibility/import checker>`               | `<no forbidden edges; list unenforced boundaries>`         |
+| Secrets               | `<secret scanner and scan scope>`                  | `<no confirmed exposed secrets>`                           |
+| Vulnerabilities       | `<resolved-dependency scanner/advisory procedure>` | `<declared risk threshold; all findings triaged>`          |
+| Tests                 | `<unit/integration/critical-flow tools>`           | `<required cases pass>`                                    |
 
 For every unsupported tool or platform, name the enforcement gap and credible
 replacement evidence, such as independent boundary review and targeted
@@ -242,24 +214,22 @@ evidence still blocks merge.
 Pin scanner versions and configuration with the project tools. Scanners must
 redact findings. Do not send source or dependency data to a new
 external provider without the required authorization. An unavailable scanner
-is a recorded gap, not a successful check. Select proportionate property,
-mutation, and coverage analysis when it tests a named risk; scores do not
-replace behavioural evidence.
+is a recorded gap, not a successful check. Use property, mutation, or
+coverage analysis only when the request or a hard line needs it.
 
 ---
 
 ## 15. Release, recovery, and maintenance
 
-Apply §14's purpose-based applicability assessment to each item below.
-Record a short reason for each `not applicable` item; retain the relevant
-distribution, compatibility, diagnosis, and data obligations.
+Mark an item below `not applicable` with a short reason tied to the project
+purpose.
 
 - **Release:** `<trigger, target environments, command/job, required permissions, and version identifier>`.
 - **Observe:** `<health/smoke check, diagnostic source, and bounded observation window>`.
 - **Recover:** `<rollback/roll-forward command, data backup/restore checks, compatibility window, and responsible lead>`.
 - **Data:** `<persisted data, purpose, retention/deletion policy, migration and recovery tests; explain exclusions>`.
 - **Infrastructure:** `<each infrastructure component (database, cache, message broker, object storage, container base image, build or deployment platform, managed service), its version in each environment, and how to read that version>`.
-- **Dependencies:** `<update policy under DOCTRINE.md P7: minimum release age, packages that upgrade together, and the trial for a new runtime or toolchain line>`.
+- **Dependencies:** `<update policy under DOCTRINE.md → Dependencies: minimum release age, packages that upgrade together, and the trial for a new runtime or toolchain line>`.
 
 The responsible lead verifies the integrated release within the adopted
 project authority. Main remains production-ready. Added cost, a new provider

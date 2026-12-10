@@ -34,10 +34,10 @@ Use AGENT_SETUP_HOME in temporary tests; never test against live user paths.
 Maintain the same authority and evidence rules in both host trees. Keep native
 syntax explicit: Claude Markdown agents and slash skills; Codex TOML agents
 and dollar-prefixed skills. In target projects, three roles remain
-available, but the lead chooses the roster. The lead orchestrates and may
-write only a change whose diff is low-impact; a contributor makes each other
-change. Material changes require a reviewer who did not implement them in a
-separate context. This lead rule covers target
+available, but the lead chooses the roster. The lead implements the change;
+delegation is optional. A hard-line change, or a change the owner asks to
+have reviewed, requires a reviewer who did not implement it, in a separate
+context on the review model. This lead rule covers target
 projects. Maintenance of this source bundle stays a direct edit under the
 verification contract below.
 

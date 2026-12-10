@@ -2,7 +2,7 @@
 
 > Native Swift 6 + SwiftUI applications for iOS and macOS. Use Apple frameworks by default. Select the applicable targets when adopting this profile.
 
-Use with `DOCTRINE.md` (P1–P9) and the selected host contract. This is an
+Use with `DOCTRINE.md` and the selected host contract. This is an
 example profile, not evidence that a project has implemented its checks. On
 adoption, confirm its scope, pin versions, define each command, and complete
 §14–15. Record exclusions and gaps. A profile does not grant merge or release
@@ -12,12 +12,16 @@ authority beyond the adopted project contract.
 
 ## 0. Project shape
 
-- **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
+- **Hard-line surfaces** (`DOCTRINE.md` → Hard lines). Examples; replace them on adoption:
+  - Stored data that the app cannot fetch again: SwiftData stores and files that hold user records.
+  - Secrets and private data: Keychain credentials, private fields in logs.
+  - Access control and spending: entitlements, in-app purchases, paid API calls.
+  - The release path and its checks: signing, archive, and distribution jobs.
+- A hard line is about the consequence, not the file path.
 
 - **Shape:** native iOS and/or macOS UI app. Declare the supported targets; remove inapplicable platform examples.
 - **Critical execution path:** the main actor / UI thread (one display frame).
-- **Applicable states:** every screen handles awaiting-first-data, success, empty, degraded, offline, error (plus product-specific).
+- **Applicable states:** Handle the loading, empty, and error states the owner can meet in that view.
 
 ---
 
@@ -78,13 +82,14 @@ Implement these targets in the adopting project's `Makefile`; this profile does 
 
 ## 4. Performance budgets
 
-Set budgets for representative supported hardware on adoption. These are
-starting examples, not universal limits:
+Targets. Measure one when the request, `VISION.md`, or a §14 check names it.
+Set budgets for representative supported hardware. These are starting
+examples, not universal limits:
 
 - **UI frame:** 16.7 ms at 60 Hz; 8.3 ms at 120 Hz where supported.
 - **iOS example:** cold start < 1 s on iPhone 13; journey memory < 200 MB; launch IPA < 50 MB.
 - **macOS:** declare cold-start, resident-memory, and bundle-size limits for the minimum supported Mac.
-- **Energy:** define allowed sustained work from product needs. Measure demanding or background paths on representative hardware; an active Live Activity is not a general background-execution grant.
+- **Energy:** define allowed sustained work from product needs. An active Live Activity is not a general background-execution grant.
 
 ---
 
@@ -95,16 +100,15 @@ starting examples, not universal limits:
 - **Schema migration:** version stored formats. Test upgrades and recovery. Decode errors must preserve recoverable user data and produce an actionable state. Reset only disposable caches or data covered by an approved reset policy.
 - **Forbidden persistence:** anything declared forbidden in `VISION.md → Persistence and Privacy Posture`.
 
-Record significant storage choices in a concise `docs/adr/` decision. Adding
-a store is a technical choice within authority; external providers, material
-product changes, and irreversible production-data changes still escalate.
+Record a storage choice in the PR. Adding a store is a technical choice
+within authority; external providers, material product changes, and
+irreversible production-data changes still escalate.
 
 ---
 
 ## 6. Approved dependencies
 
-Prefer Apple frameworks. A new package needs a PR rationale for its need,
-provenance, maintenance, licence, transitive cost, and replacement cost. The
+Prefer Apple frameworks. Each new dependency needs a one-line reason. The
 lead can approve routine packages within project authority. New providers,
 external data transfers, costs, or material lock-in need owner approval.
 
@@ -116,7 +120,7 @@ external data transfers, costs, or material lock-in need owner approval.
 
 ## 7. Stack-specific reject-list additions
 
-Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (§13).
 
 - `ObservableObject`, `@StateObject`, `@ObservedObject`, `@EnvironmentObject`, `@Published` in **new** code — Observation framework only. Enforced by: review only.
 - `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, `MainActor.assumeIsolated` without an inline-justified, audited reason. Enforced by: review only. The Swift 6 compiler (§2) checks isolation but does not ban these escape hatches.
@@ -125,7 +129,7 @@ Each entry ends with how it is enforced: a compiler or type-checker setting, a n
 - `AnyView`, broad type erasure, reflection tricks unless there is a measured benefit. Enforced by: review only.
 - Force-unwraps (`!`) and `try!` outside tests and `#Preview`. Enforced by: `swift-format` `NeverForceUnwrap` and `NeverUseForceTry`, enabled in `.swift-format`. Both rules skip test code as their documentation defines it. `#Preview` is review only.
 - Using a `Date` instant for a date-only value or recurring calendar rule; implicit timezone conversion or manual UTC-offset arithmetic (see §10). Enforced by: review only.
-- New SwiftPM packages without the §6 assessment and an updated resolved dependency graph. Enforced by: review only.
+- New SwiftPM packages without the §6 reason and an updated resolved dependency graph. Enforced by: review only.
 - Hidden retries, unbounded timeouts, and uncontrolled randomness, clock, or live network access in tests. Enforced by: review only.
 
 ---
@@ -161,10 +165,10 @@ Each entry ends with how it is enforced: a compiler or type-checker setting, a n
 ## 11. Design guidelines & UX thresholds
 
 - **Design authority:** Apple Human Interface Guidelines for each supported platform. Use system components and platform interaction patterns.
-- **Thresholds:** record product-specific limits with a current platform source or measured evidence. Test the limit and the next case. Do not invent universal picker-option or alert-button counts.
+- **Thresholds:** design to product-specific limits from a current platform source or measured evidence. Do not invent universal picker-option or alert-button counts.
 - **iOS input:** touch, VoiceOver, Dynamic Type, and Reduced Motion.
 - **macOS input:** keyboard, pointer, focus, menus, window resizing, VoiceOver, and Reduced Motion.
-- **Verification:** automate accessible names, navigation, state transitions, and supported accessibility audits in UI tests. Use a manual device check only for a material gap that automation cannot cover; required owner tests block merge.
+- **Verification:** Run an accessibility audit when the request, `VISION.md`, or a §14 check names it. Use a manual device check only for a gap that automation cannot cover; required owner tests block merge.
 
 ---
 
@@ -179,78 +183,44 @@ require every role to repeat the same lookup or assume host-specific tools.
 
 ## 13. Scoped exceptions
 
-Do not weaken a rule or check to make a change pass. The responsible lead
-resolves exceptions within project authority, with an independent reviewer.
-The change author must not approve their own weaker acceptance or checks.
-Escalate changes beyond that authority and unresolved material risks to the
-owner. Record significant design decisions separately in concise `docs/adr/`
-files. Read them when relevant; keep backlog and change history in GitHub.
+Do not weaken a rule or check to make a change pass. Only the owner approves
+an exception. Record each lasting exception as one row. No ADR is required.
 
-| Rule / scope | Reason and consequences | Compensating evidence | Responsible lead / reviewer / approval | Expiry or reassessment |
-| ------------ | ----------------------- | --------------------- | -------------------------------------- | ---------------------- |
-| _(none)_     | —                       | —                     | —                                      | —                      |
+| Rule or check (scope) | Reason (substitute evidence, approving PR) | Expiry or reassessment condition |
+| --------------------- | ------------------------------------------ | -------------------------------- |
+| _(none)_              | —                                          | —                                |
 
 ---
 
 ## 14. Applicability and evidence
 
-On adoption, fill in local commands, environments, known gaps, and any
-existing required CI jobs. P1–P9 refer to `DOCTRINE.md`. Run required tests
-and the full `$VERIFY_CMD` locally for the exact mergeable version against
-the current integration base. Failed or missing required local checks block
-merge. Existing required CI must also pass; follow `DOCTRINE.md` P6 and
-the local host contract for the full verification and CI policy.
-To make a required CI run the full run (`DOCTRINE.md` P6), name that run
-in §3; the local full run is then the fallback.
-Keep this matrix current. Assign each applicable check a phase:
-before merge or after release. Missing pre-merge evidence blocks merge;
-missing post-release evidence blocks a claim of successful release. A future
-production deployment is not a prerequisite for approving its PR.
-Do not report full acceptance from a local subset. Record results for the exact commit and
-environment; missing required evidence blocks acceptance without a reviewed
-§13 exception. Reviewers assess whether checks detect meaningful violations.
-Apply P6 to material claims: retain procedures or scripts,
-safe inputs or reconstruction steps, expected outcomes, and results. Link the
-evidence location from the PR. Trace expectations to original requirements,
-independent source evidence, or labelled provisional assumptions. Passing a
-test of an assumption does not establish its validity. Include challenge
-cases beyond supplied examples. Report unrepeatable claims and their limits;
-they cannot count as passed required checks.
+Evidence for a change is these checks and a test of the promised behaviour
+(`DOCTRINE.md` → Checks). Run the fast check while you work. Run the full
+check once on the version to merge: the required CI run named here, or
+`$VERIFY_CMD`. A failed or missing required check blocks the merge. An
+unavailable tool is a gap, not a pass.
 
-For §14–15, a release, monitoring, migration, or recovery item may be
-`not applicable` with a short reason tied to project purpose. A CLI or library
-label does not waive these duties as a group. An unsupported tool is a gap,
-not a reason to claim the requirement does not apply.
-
-| Doctrine / applicability             | Required evidence                                                                                                                                                    | Environment / gap to resolve                                                                                                    |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| P1, P6: every task                   | Acceptance criteria, material failure cases, assumptions, and their check mapping in the issue or PR                                                                 | Lead prepares; independent review for material changes                                                                          |
-| P2–P5: changed code and dependencies | Strict types, format/lint, module-boundary checks, boundary validation, deterministic tests, dependency rationale                                                    | Required locally; existing required CI also passes; declare checks that rely on review                                          |
-| P5–P6: changed data boundaries       | Meaning-preserving normalisation; declared independent-item or atomic failure containment; tests for transformations, mixed valid/invalid items, and atomic failures | Preserve decision-relevant distinctions, precision, and uncertainty; test containment per boundary, not a universal skip policy |
-| P3, P7: security and dependencies    | Gitleaks, dependency vulnerability review/scan for `Package.resolved` when present, applicable static-security analysis, entitlement and privacy-manifest checks     | Wire supported pinned tools into `make test-all`; record scanner coverage gaps and independent security review                  |
-| P5–P7: app journeys                  | Swift Testing, required XCUI flows/accessibility audits, migration/recovery and cancellation tests for each supported platform                                       | macOS runner and declared simulators; hardware only for behaviour that these cannot verify, with exact device/OS results        |
-| P7: release and recovery             | Before merge: release readiness and migration/recovery evidence. After release: deployed version and required health/smoke results (§15)                             | Target environment; a successful build does not prove release success                                                           |
-| P8–P9: material changes              | Current setup instructions, significant ADRs, independent review of the integrated result, explicit limitations                                                      | Separate reviewer context; no read-all-ADR prerequisite                                                                         |
+- **Fast check:** `make light`.
+- **Full check:** `make test-all`, or the required CI run: `<CI job name, or none>`.
+- **Security:** Gitleaks, a vulnerability review of `Package.resolved` when present, and entitlement and privacy-manifest checks in `make test-all`.
+- **App:** Swift Testing for the promised behaviour. XCUI flows, when the request or `VISION.md` names a journey. Migration and recovery tests when stored data changes.
+- **Release:** after release, the deployed version and the §15 health or smoke check.
 
 ### Example check configuration
 
-These tools and numeric limits are examples, not universal mandates. On
-adoption, select and justify the applicable checks, scope, and acceptance
-conditions. Record required checks in the §3 entry points; optional example
-tools need the normal dependency assessment. Do not lower an adopted gate
-merely to make a change pass. Existing §13 exception rules still apply.
+These tools are examples. On adoption, select the checks that apply and wire
+them into §3. Do not lower an adopted check to make a change pass.
 
-| Check                 | Tool                                                                                  | Threshold / acceptance condition                                                         | Principle |
-| --------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------- |
-| Formatting            | [swift-format lint --strict](https://github.com/swiftlang/swift-format#linting)       | No format diagnostics                                                                    | P3, P8    |
-| Types and concurrency | Swift compiler through Xcode build targets                                            | No errors or new warnings with §1 strict settings                                        | P3, P5    |
-| Lint                  | swift-format rules in the project configuration                                       | No violations of selected style rules                                                    | P3        |
-| Complexity            | [Lizard](https://github.com/terryyin/lizard) if selected                              | Example: function cyclomatic complexity ≤ 10; review parser gaps                         | P3, P4    |
-| Dead code             | [Periphery](https://github.com/peripheryapp/periphery) if selected                    | No unexplained unused-code findings across supported configurations                      | P3, P7    |
-| Dependency directions | Swift module visibility, target graph and import review                               | No forbidden target/import edges; internal rules need explicit review or a project check | P4        |
-| Secrets               | Gitleaks over declared source/history scope                                           | No confirmed exposed secrets                                                             | P3, P7    |
-| Vulnerabilities       | Package.resolved inventory, upstream advisories and a compatible scanner if available | All packages assessed; no findings that violate declared security acceptance             | P2, P7    |
-| Tests                 | Swift Testing and required XCTest/XCUI plans                                          | All required cases pass locally on declared macOS/simulator/device targets               | P5, P6    |
+| Check                 | Tool                                                                                  | Threshold / acceptance condition                                                         |
+| --------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Formatting            | [swift-format lint --strict](https://github.com/swiftlang/swift-format#linting)       | No format diagnostics                                                                    |
+| Types and concurrency | Swift compiler through Xcode build targets                                            | No errors or new warnings with §1 strict settings                                        |
+| Lint                  | swift-format rules in the project configuration                                       | No violations of selected style rules                                                    |
+| Dead code             | [Periphery](https://github.com/peripheryapp/periphery) if selected                    | No unexplained unused-code findings across supported configurations                      |
+| Dependency directions | Swift module visibility, target graph and import review                               | No forbidden target/import edges; internal rules need explicit review or a project check |
+| Secrets               | Gitleaks over declared source/history scope                                           | No confirmed exposed secrets                                                             |
+| Vulnerabilities       | Package.resolved inventory, upstream advisories and a compatible scanner if available | All packages assessed; no findings that violate declared security acceptance             |
+| Tests                 | Swift Testing and required XCTest/XCUI plans                                          | Required cases pass on declared macOS/simulator/device targets                           |
 
 Periphery can miss dynamic or Objective-C references and synthesized usage.
 Validate findings against entry points and supported build configurations.
@@ -263,23 +233,21 @@ device gaps without presenting manual evidence as an automated pass.
 Pin scanner versions and configuration with the project tools. Scanners must
 redact findings. Do not send source or dependency data to a new
 external provider without the required authorization. An unavailable scanner
-is a recorded gap, not a successful check. Select proportionate property,
-mutation, and coverage analysis when it tests a named risk; scores do not
-replace behavioural evidence.
+is a recorded gap, not a successful check. Use property, mutation, or
+coverage analysis only when the request or a hard line needs it.
 
 ---
 
 ## 15. Release, recovery, and maintenance
 
-Apply §14's purpose-based applicability assessment to each item below.
-Record a short reason for each `not applicable` item; retain the relevant
-distribution, compatibility, diagnosis, and data obligations.
+Mark an item below `not applicable` with a short reason tied to the project
+purpose.
 
 - **Release:** declare per-target archive/signing and distribution jobs, channels, version identifiers, entitlements, and any store review dependency. Keep credentials outside the repository.
 - **Observe:** verify the delivered build on the declared target, a critical launch/journey, and available crash diagnostics. Define the observation window; upload success does not prove store availability.
 - **Recover:** declare available rollback or expedited forward-fix paths for each channel. Test store migrations and recovery from a backup; App Store distribution may not permit immediate rollback.
 - **Data:** record each stored field's purpose, retention/removal, privacy declarations, and migration limits. Preserve recoverable records on decode failure.
-- **Dependencies:** apply `DOCTRINE.md` P7. Adopt a new stable Xcode release after its build, test, and signing trial passes. A change to a minimum runtime version follows §1. Record each infrastructure component, for example a database, cache, message broker, object storage, or container base image, with its version in each environment. Keep test and production on the same major version.
+- **Dependencies:** follow `DOCTRINE.md` → Dependencies. Adopt a new stable Xcode release after its build, test, and signing trial passes. A change to a minimum runtime version follows §1. Record each infrastructure component, for example a database, cache, message broker, object storage, or container base image, with its version in each environment. Keep test and production on the same major version.
 
 The responsible lead verifies the integrated release within the adopted
 project authority. Main remains production-ready. Added cost, a new provider
