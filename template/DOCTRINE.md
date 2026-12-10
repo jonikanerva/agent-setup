@@ -106,6 +106,7 @@ Judge a hard line by its consequence, not by the file path.
 
 - GitHub issues, commits, and PRs hold the history. Do not add a backlog,
   roadmap, ledger, or changelog file.
-- Write an ADR in `docs/adr/` only when the owner asks for one.
+- Write a short ADR in `docs/adr/` for a significant architecture decision
+  or an accepted trade-off. Do not write an ADR for agent process.
 - Write English with short, active sentences. A comment states a constraint
   or a non-obvious reason.
