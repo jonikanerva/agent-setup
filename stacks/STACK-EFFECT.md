@@ -4,7 +4,7 @@
 >
 > **Normative.** `MUST`, `MUST NOT`, `SHOULD`, and `MAY` are binding as written. `VISION.md` decides product intent; this file decides implementation mechanics. Surface conflicts before deviating.
 
-Use with `DOCTRINE.md` (P1–P9) and the selected host contract. This is an
+Use with `DOCTRINE.md` and the selected host contract. This is an
 example profile, not evidence that a project has implemented its checks. On
 adoption, confirm its scope, pin versions, define each command, and complete
 §14–15. Record exclusions and gaps. A profile does not grant merge or release
@@ -14,13 +14,17 @@ authority beyond the adopted project contract.
 
 ## 0. Project shape
 
-- **Project risk rationale:** identify affected people, data, and dependent systems. Record failure consequences, material uncertainty, and reversibility.
-- **Change risk:** `DOCTRINE.md` (introduction) decides the risk class of each changed surface. High-class surfaces of this project: `<paths and concerns: stored data, schema and migrations, secrets and access control, private data, spending, the release path, and the check and CI gates>`. Every other surface has the light class. A class does not waive a required check.
+- **Hard-line surfaces** (`DOCTRINE.md` → Hard lines). Examples; replace them on adoption:
+  - Stored data that the app cannot fetch again: none by default; this profile is stateless (§5).
+  - Secrets and private data: upstream credentials, private fields in logs.
+  - Access control and spending: upstream rate limits, paid upstream API calls.
+  - The release path and its checks: the deploy pipeline and its required CI jobs.
+- A hard line is about the consequence, not the file path.
 
 - **Shape:** backend service (`apps/server`, `@effect/platform` HttpApi) + browser SPA (`apps/web`, React + Vite), sharing one contract package.
 - **Critical execution path:** server — request decode → scope narrowing → use case → typed response or typed error; web — route match → query/client cache → typed view model → React render.
-- **Applicable states:** web surfaces handle awaiting-first-data, success, empty, degraded, offline, error (plus product-specific); API responses are typed success / typed error.
-- **Intended for:** stateless, external-data-driven products where data is decoded, narrowed, and filtered at the schema boundary. **Not the default for:** SEO-first or SSR-required sites, or products needing durable business data, accounts, workflows, payments, or background jobs as core behaviour — those need an adapted profile and a significant decision recorded in `docs/adr/`; use §13 only for actual rule exceptions.
+- **Applicable states:** web views: handle the loading, empty, and error states the owner can meet in that view. API responses are typed success / typed error.
+- **Intended for:** stateless, external-data-driven products where data is decoded, narrowed, and filtered at the schema boundary. **Not the default for:** SEO-first or SSR-required sites, or products needing durable business data, accounts, workflows, payments, or background jobs as core behaviour — those need an adapted profile and an owner decision; use §13 only for actual rule exceptions.
 
 ### Monorepo layout
 
@@ -94,12 +98,12 @@ repo/
 | Frontend UI            | React 19 + React DOM                    | Function components only                                               |
 | Frontend build         | Vite                                    | SPA build and dev server                                               |
 | Routing                | TanStack Router                         | Type-safe SPA routing                                                  |
-| SSR escape hatch       | TanStack Start                          | Conditional only; justify in an ADR (see §2.3)                         |
+| SSR escape hatch       | TanStack Start                          | Conditional only; owner decision (see §2.3)                            |
 | Client cache           | TanStack Query                          | Query cache, background refetch, controlled technical persistence      |
 | Styling                | Tailwind CSS v4 via `@tailwindcss/vite` | Utility-first styling with Vite integration                            |
 | Unit/integration tests | Vitest                                  | Pure functions, Effects, Layers, API handlers                          |
-| Property tests         | fast-check                              | Domain invariants, schema narrowing, cache and state behaviour         |
-| Browser tests          | Playwright                              | E2E, smoke, offline/degraded/error state checks                        |
+| Property tests         | fast-check                              | Where examples are weak                                                |
+| Browser tests          | Playwright                              | When the request or `VISION.md` names a journey                        |
 | Lint                   | ESLint + typescript-eslint              | Typed lint gates, no unsafe TypeScript                                 |
 | Format                 | Prettier                                | Consistent formatting through `pnpm format`                            |
 
@@ -139,19 +143,19 @@ type ErrorDescriptor = {
 and narrow with Effect Schema before passing data under internal contracts.
 Do not persist or log raw upstream data. Enforce established product scope at
 the boundary. Decoding, narrowing, defaults, and dropping fields must not
-invent product rules or lose decision-relevant precision or uncertainty (P5).
+invent product rules or lose decision-relevant precision or uncertainty.
 Any deliberate change in meaning needs a requirement-based reason. Missing
 information must not become an asserted fact.
 
 Declare failure containment per boundary. Exclude a malformed independent
 item with a safe recorded reason only when partial success meets the contract.
 Reject the operation when an envelope, atomic input, or shared invariant is
-invalid. Do not apply a universal skip rule. Test these decisions and
-material transformations with P6 challenge cases beyond supplied examples.
+invalid. Do not apply a universal skip rule. Test a containment decision
+when the request depends on it.
 
 **Thin handlers.** HttpApi handlers receive decoded input, call a use case or service, and return typed success or typed error. No business rules, no hand-rolled error-to-response glue, no ad hoc post-decode validation beyond use-case invariants.
 
-**Contract checks.** Generated OpenAPI is a build artifact or test snapshot; public route changes update the snapshot. Every public endpoint requires a success test, at least one typed-error test, a decode/narrowing test, and contract snapshot coverage.
+**Contract checks.** Generated OpenAPI is a build artifact or test snapshot; public route changes update the snapshot. Test what the request promises; use a property test where examples are weak.
 
 ### 2.2 Frontend state and client cache
 
@@ -163,34 +167,35 @@ type RemoteView<A, E> =
   | { readonly _tag: "AwaitingFirstData" }
   | { readonly _tag: "Success"; readonly data: A }
   | { readonly _tag: "Empty" }
-  | { readonly _tag: "Degraded"; readonly data: A; readonly reason: E }
-  | { readonly _tag: "Offline"; readonly staleData?: A }
   | { readonly _tag: "Error"; readonly error: E };
 ```
 
-- The mapping from TanStack Query result to `RemoteView` is centralized and tested; components MUST NOT scatter ad hoc `isLoading` / `isError` / `data?.length === 0` branching when the shared view model exists.
+Handle the loading, empty, and error states the owner can meet in that view.
+Add a variant such as `Degraded` or `Offline` only when the owner can meet it.
+
+- The mapping from TanStack Query result to `RemoteView` is centralized; components MUST NOT scatter ad hoc `isLoading` / `isError` / `data?.length === 0` branching when the shared view model exists.
 - TanStack Query owns client data fetching — no `useEffect` for server-state fetching. Query keys are typed, stable, and derived from decoded route/search parameters; query functions call typed API clients, never raw `fetch` from components.
 - Client persistence is **technical cache only**, never product state: opt-in per query; persisted keys MUST NOT contain user identifiers; persisted values MUST be schema-narrowed, in-scope public data with `maxAge` and `schemaVersion` (bust the cache on version change); never persist raw upstream responses, and never persist error objects unless explicitly safe and schema-defined. Must align with `VISION.md → Persistence and Privacy Posture`.
 
 ### 2.3 TanStack Start (SSR) policy
 
-TanStack Start is not a default dependency. Adopting it requires an ADR naming at least one explicit product need: SEO, social sharing previews, a first-render latency target the SPA cannot meet, edge rendering, a server-side session/auth model, or an SSR-required integration. Until then, TanStack Router runs in SPA mode.
+TanStack Start is not a default dependency. Adopting it requires an owner decision naming at least one explicit product need: SEO, social sharing previews, a first-render latency target the SPA cannot meet, edge rendering, a server-side session/auth model, or an SSR-required integration. Until then, TanStack Router runs in SPA mode.
 
 ### 2.4 `@effect/platform` HttpApi risk acceptance
 
-Parts of the Effect platform ecosystem move faster than the core `effect` package; HttpApi is accepted with mitigations: exact versions pinned in `pnpm-lock.yaml`; `@effect/platform` / `@effect/platform-node` versions chosen for Effect v3 compatibility (do not assume they share `effect`'s major version); the three packages upgrade together in one dependency PR; OpenAPI output is snapshot-tested; every public endpoint has contract tests plus at least one golden-path test through the derived/generated client. Record significant API-surface decisions in `docs/adr/`; ordinary compatible updates belong in the PR.
+Parts of the Effect platform ecosystem move faster than the core `effect` package; HttpApi is accepted with mitigations: exact versions pinned in `pnpm-lock.yaml`; `@effect/platform` / `@effect/platform-node` versions chosen for Effect v3 compatibility (do not assume they share `effect`'s major version); the three packages upgrade together in one dependency PR; OpenAPI output is snapshot-tested. Test what the request promises; use a property test where examples are weak. Record API-surface decisions in the PR.
 
 ### 2.5 Testing policy
 
-| Test type         | Tool                           | Required for                                                                |
+| Test type         | Tool                           | Use for                                                                     |
 | ----------------- | ------------------------------ | --------------------------------------------------------------------------- |
 | Unit              | Vitest                         | Pure functions, view-model mapping, simple use cases                        |
 | Integration       | Vitest + Effect Layers         | HttpApi handlers, adapters, cache behaviour                                 |
-| Property-based    | fast-check                     | Invariants, schema narrowing, transformations, status mapping               |
+| Property-based    | fast-check                     | Where examples are weak                                                     |
 | Contract          | Vitest snapshots or equivalent | OpenAPI output, public DTOs, public error shapes                            |
-| Browser smoke/e2e | Playwright                     | Route rendering, loading/error/offline/degraded states, critical user paths |
+| Browser smoke/e2e | Playwright                     | When the request or `VISION.md` names a journey                             |
 
-Property-based tests are required for schema-narrowing rules, scope filtering, cache TTL and key behaviour, error/status mapping, invariant-preserving transformations, route/search-parameter parsing, and any logic where examples alone are likely to miss edge cases. Time-dependent behaviour (TTL, retries, timeouts, refresh windows) MUST be verified deterministically with Effect `TestClock` — no wall-clock waits or arbitrary sleeps.
+Test what the request promises; use a property test where examples are weak. Time-dependent behaviour (TTL, retries, timeouts, refresh windows) MUST be verified deterministically with Effect `TestClock` — no wall-clock waits or arbitrary sleeps.
 
 ---
 
@@ -235,13 +240,13 @@ Starting points. On adoption, set product-specific budgets here from `VISION.md`
 - **API handler overhead:** p99 < 100 ms, p50 < 30 ms (excluding upstream calls). End-to-end p95 including upstream calls is product-specific.
 - **Every upstream call** MUST have: a timeout; a typed failure; a retry policy or an explicit no-retry rationale; bounded concurrency (no unbounded fan-out); structured logging without raw payloads.
 - **Cold start (Node):** < 2 s.
-- **Web:** initial JS bundle < 200 KB gzipped; Time to Interactive on slow 4G < 3 s. Loading, empty, degraded, offline, and error states must be testable and visible.
+- **Web:** initial JS bundle < 200 KB gzipped; Time to Interactive on slow 4G < 3 s.
 
 ---
 
 ## 5. Persistence shape
 
-- **Server default:** in-memory Effect `Cache` only — TTL-bounded, no manual invalidation without a documented reason, no database, no on-disk persistence, no per-visitor state. If durable persistence becomes necessary, this profile is no longer sufficient — create a persistent variant profile and record the decision in `docs/adr/`.
+- **Server default:** in-memory Effect `Cache` only — TTL-bounded, no manual invalidation without a documented reason, no database, no on-disk persistence, no per-visitor state. If durable persistence becomes necessary, this profile is no longer sufficient — ask the owner and create a persistent variant profile.
 - **Client default:** TanStack Query in-memory cache; optional technical persistence only per §2.2 and only if `VISION.md` allows it; no product state, no user preferences, no account/session state, no user identifiers in cache keys.
 - **Forbidden persistence:** anything declared forbidden in `VISION.md → Persistence and Privacy Posture` (accounts, per-user state, PII, device/session identifiers, telemetry, raw upstream payloads, …) — that list is product/privacy policy owned by `VISION.md`, not restated here.
 
@@ -249,7 +254,7 @@ Starting points. On adoption, set product-specific budgets here from `VISION.md`
 
 ## 6. Approved dependencies
 
-Prefer supported platform capabilities. New entries need a PR rationale for necessity, provenance, maintenance, licence, transitive cost, and replacement cost. The lead can approve routine libraries within project authority. New providers, external data transfers, costs, or material lock-in need owner approval. The Context7 ID column is a lookup aid for sessions where the Context7 MCP server is available (see "Documentation lookups" below).
+Prefer supported platform capabilities. Each new dependency needs a one-line reason. The lead can approve routine libraries within project authority. New providers, external data transfers, costs, or material lock-in need owner approval. The Context7 ID column is a lookup aid for sessions where the Context7 MCP server is available (see "Documentation lookups" below).
 
 | Dependency                               | Version policy                                             | Context7 ID                             | Why it earns its place                                      |
 | ---------------------------------------- | ---------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------- |
@@ -282,7 +287,7 @@ Prefer supported platform capabilities. New entries need a PR rationale for nece
 
 ## 7. Stack-specific reject-list additions
 
-Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (`DOCTRINE.md` P8; §13).
+Each entry ends with how it is enforced: a compiler or type-checker setting, a named lint rule, a test, or `review only`. A mechanism named here must be enabled in the project's checks (§3, §14); `review only` is an enforcement gap that the reviewer checks by hand. A narrow inline reason names the constraint. It does not grant a deviation (§13).
 
 The following are forbidden unless a §13 entry explicitly permits them:
 
@@ -334,7 +339,7 @@ The following are forbidden unless a §13 entry explicitly permits them:
 ## 11. Design guidelines & UX thresholds
 
 - **Design authority:** WCAG 2.2 AA + native HTML semantics (browser platform conventions). Semantic elements first; ARIA only when no native element fits.
-- **Documented thresholds to exercise at the threshold:**
+- **Documented thresholds to design to:**
   - Pointer target size ≥ 24×24 CSS px (WCAG 2.5.8).
   - Text contrast ≥ 4.5:1 body / 3:1 large text (WCAG 1.4.3).
   - Visible focus indicator on every interactive element (WCAG 2.4.7).
@@ -353,78 +358,44 @@ require every role to repeat the same lookup or assume host-specific tools.
 
 ## 13. Scoped exceptions
 
-Do not weaken a rule or check to make a change pass. The responsible lead
-resolves exceptions within project authority, with an independent reviewer.
-The change author must not approve their own weaker acceptance or checks.
-Escalate changes beyond that authority and unresolved material risks to the
-owner. Record significant design decisions separately in concise `docs/adr/`
-files. Read them when relevant; keep backlog and change history in GitHub.
+Do not weaken a rule or check to make a change pass. Only the owner approves
+an exception. Record each lasting exception as one row. No ADR is required.
 
-| Rule / scope | Reason and consequences | Compensating evidence | Responsible lead / reviewer / approval | Expiry or reassessment |
-| ------------ | ----------------------- | --------------------- | -------------------------------------- | ---------------------- |
-| _(none)_     | —                       | —                     | —                                      | —                      |
+| Rule or check (scope) | Reason (substitute evidence, approving PR) | Expiry or reassessment condition |
+| --------------------- | ------------------------------------------ | -------------------------------- |
+| _(none)_              | —                                          | —                                |
 
 ---
 
 ## 14. Applicability and evidence
 
-On adoption, fill in local commands, environments, known gaps, and any
-existing required CI jobs. P1–P9 refer to `DOCTRINE.md`. Run required tests
-and the full `$VERIFY_CMD` locally for the exact mergeable version against
-the current integration base. Failed or missing required local checks block
-merge. Existing required CI must also pass; follow `DOCTRINE.md` P6 and
-the local host contract for the full verification and CI policy.
-To make a required CI run the full run (`DOCTRINE.md` P6), name that run
-in §3; the local full run is then the fallback.
-Keep this matrix current. Assign each applicable check a phase:
-before merge or after release. Missing pre-merge evidence blocks merge;
-missing post-release evidence blocks a claim of successful release. A future
-production deployment is not a prerequisite for approving its PR.
-Do not report full acceptance from a local subset. Record results for the exact commit and
-environment; missing required evidence blocks acceptance without a reviewed
-§13 exception. Reviewers assess whether checks detect meaningful violations.
-Apply P6 to material claims: retain procedures or scripts,
-safe inputs or reconstruction steps, expected outcomes, and results. Link the
-evidence location from the PR. Trace expectations to original requirements,
-independent source evidence, or labelled provisional assumptions. Passing a
-test of an assumption does not establish its validity. Include challenge
-cases beyond supplied examples. Report unrepeatable claims and their limits;
-they cannot count as passed required checks.
+Evidence for a change is these checks and a test of the promised behaviour
+(`DOCTRINE.md` → Checks). Run the fast check while you work. Run the full
+check once on the version to merge: the required CI run named here, or
+`$VERIFY_CMD`. A failed or missing required check blocks the merge. An
+unavailable tool is a gap, not a pass.
 
-For §14–15, a release, monitoring, migration, or recovery item may be
-`not applicable` with a short reason tied to project purpose. A CLI or library
-label does not waive these duties as a group. An unsupported tool is a gap,
-not a reason to claim the requirement does not apply.
-
-| Doctrine / applicability             | Required evidence                                                                                                                                                    | Environment / gap to resolve                                                                                                    |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| P1, P6: every task                   | Acceptance criteria, material failure cases, assumptions, and their check mapping in the issue or PR                                                                 | Lead prepares; independent review for material changes                                                                          |
-| P2–P5: changed code and dependencies | Strict types, format/lint, module-boundary checks, boundary validation, deterministic tests, dependency rationale                                                    | Required locally; existing required CI also passes; declare checks that rely on review                                          |
-| P5–P6: changed data boundaries       | Meaning-preserving normalisation; declared independent-item or atomic failure containment; tests for transformations, mixed valid/invalid items, and atomic failures | Preserve decision-relevant distinctions, precision, and uncertainty; test containment per boundary, not a universal skip policy |
-| P3, P7: security and dependencies    | Gitleaks for changed files/history; locked-dependency vulnerability scan; supported static-security rules                                                            | Wire pinned tools into `pnpm verify`; name scanner/rules and uncovered surfaces on adoption                                     |
-| P4–P6: schemas, API and SPA          | Import-boundary lint, applicable §2.5 unit/property/contract tests, Playwright critical flows and supported accessibility checks                                     | Full local `pnpm verify`, including browser dependencies; `verify:quick` is insufficient                                        |
-| P7: release and recovery             | Before merge: release readiness and migration/recovery evidence. After release: deployed version and required health/smoke results (§15)                             | Target environment; a successful build does not prove release success                                                           |
-| P8–P9: material changes              | Current setup instructions, significant ADRs, independent review of the integrated result, explicit limitations                                                      | Separate reviewer context; no read-all-ADR prerequisite                                                                         |
+- **Fast check:** `pnpm light`.
+- **Full check:** `pnpm verify`, or the required CI run: `<CI job name, or none>`.
+- **Security:** Gitleaks, `pnpm audit`, and supported static-security rules in `pnpm verify`.
+- **Schemas, API, and SPA:** import-boundary lint and the §2.5 tests of the promised behaviour. Playwright, when the request or `VISION.md` names a journey.
+- **Release:** after release, the deployed version and the §15 health or smoke check.
 
 ### Example check configuration
 
-These tools and numeric limits are examples, not universal mandates. On
-adoption, select and justify the applicable checks, scope, and acceptance
-conditions. Record required checks in the §3 entry points; optional example
-tools need the normal dependency assessment. Do not lower an adopted gate
-merely to make a change pass. Existing §13 exception rules still apply.
+These tools are examples. On adoption, select the checks that apply and wire
+them into §3. Do not lower an adopted check to make a change pass.
 
-| Check                 | Tool                                                                                    | Threshold / acceptance condition                                                                            | Principle |
-| --------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------- |
-| Formatting            | Prettier check mode                                                                     | No format differences                                                                                       | P3, P8    |
-| Types                 | TypeScript compiler with §1 strict flags                                                | No type errors or new warnings                                                                              | P3        |
-| Lint                  | ESLint with typescript-eslint                                                           | No unsafe types or violations of selected Effect boundary rules                                             | P3, P5    |
-| Complexity            | [ESLint complexity](https://eslint.org/docs/latest/rules/complexity)                    | Example: cyclomatic complexity ≤ 10 per function                                                            | P3, P4    |
-| Dead code             | typescript-eslint unused checks; [Knip](https://knip.dev/) if selected                  | No unexplained unused symbols, exports, files, or dependencies                                              | P3, P7    |
-| Dependency directions | [ESLint restricted imports](https://eslint.org/docs/latest/rules/no-restricted-imports) | No forbidden §0 package imports                                                                             | P4        |
-| Secrets               | Gitleaks over declared source/history scope                                             | No confirmed exposed secrets                                                                                | P3, P7    |
-| Vulnerabilities       | [pnpm audit](https://pnpm.io/cli/audit)                                                 | Example: no unresolved high/critical advisories; triage all findings                                        | P2, P7    |
-| Tests                 | Vitest, fast-check, Effect TestClock, Playwright                                        | All required §2.5 cases pass locally; include schema meaning, containment, contract and critical-flow cases | P5, P6    |
+| Check                 | Tool                                                                                    | Threshold / acceptance condition                                     |
+| --------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Formatting            | Prettier check mode                                                                     | No format differences                                                |
+| Types                 | TypeScript compiler with §1 strict flags                                                | No type errors or new warnings                                       |
+| Lint                  | ESLint with typescript-eslint                                                           | No unsafe types or violations of selected Effect boundary rules      |
+| Dead code             | typescript-eslint unused checks; [Knip](https://knip.dev/) if selected                  | No unexplained unused symbols, exports, files, or dependencies       |
+| Dependency directions | [ESLint restricted imports](https://eslint.org/docs/latest/rules/no-restricted-imports) | No forbidden §0 package imports                                      |
+| Secrets               | Gitleaks over declared source/history scope                                             | No confirmed exposed secrets                                         |
+| Vulnerabilities       | [pnpm audit](https://pnpm.io/cli/audit)                                                 | Example: no unresolved high/critical advisories; triage all findings |
+| Tests                 | Vitest, fast-check, Effect TestClock, Playwright                                        | Required §2.5 cases pass                                             |
 
 Knip needs the runtime and generated-client entry points. Restricted-import
 rules do not cover every dynamic import or service wiring error. Record the
@@ -433,23 +404,21 @@ gap; review Layer composition and test the real contract and service boundary.
 Pin scanner versions and configuration with the project tools. Scanners must
 redact findings. Do not send source or dependency data to a new
 external provider without the required authorization. An unavailable scanner
-is a recorded gap, not a successful check. Select proportionate property,
-mutation, and coverage analysis when it tests a named risk; scores do not
-replace behavioural evidence.
+is a recorded gap, not a successful check. Use property, mutation, or
+coverage analysis only when the request or a hard line needs it.
 
 ---
 
 ## 15. Release, recovery, and maintenance
 
-Apply §14's purpose-based applicability assessment to each item below.
-Record a short reason for each `not applicable` item; retain the relevant
-distribution, compatibility, diagnosis, and data obligations.
+Mark an item below `not applicable` with a short reason tied to the project
+purpose.
 
 - **Release:** declare server/SPA jobs, target environments, immutable version identifiers, and whether `main` deploys automatically. Validate startup configuration.
 - **Observe:** verify server/client contract compatibility, deployed versions, health, and a critical SPA journey. Define the observation window and diagnostic source.
 - **Recover:** retain a known working server/SPA pair. Test cache invalidation/version handling and rollback. Durable-data migrations are excluded by this stateless profile; reassess recovery if persistence is added.
 - **Data:** declare TTL, cache removal, permissions, and retention for any approved client cache or telemetry. Confirm no forbidden data reaches logs or persistence.
-- **Dependencies:** apply `DOCTRINE.md` P7. Set pnpm `minimumReleaseAge` (for example 1440 minutes). Exclude a version from it only for a security fix. Upgrade `effect`, `@effect/platform`, and `@effect/platform-node` together (§1). When the check reports a newer TypeScript major or Node LTS line, run the §1 compatibility trial and update this profile on adoption. Record each infrastructure component, for example a database, cache, message broker, object storage, or container base image, with its version in each environment. Keep test and production on the same major version.
+- **Dependencies:** follow `DOCTRINE.md` → Dependencies. Set pnpm `minimumReleaseAge` (for example 1440 minutes). Exclude a version from it only for a security fix. Upgrade `effect`, `@effect/platform`, and `@effect/platform-node` together (§1). When the check reports a newer TypeScript major or Node LTS line, run the §1 compatibility trial and update this profile on adoption. Record each infrastructure component, for example a database, cache, message broker, object storage, or container base image, with its version in each environment. Keep test and production on the same major version.
 
 The responsible lead verifies the integrated release within the adopted
 project authority. Main remains production-ready. Added cost, a new provider
