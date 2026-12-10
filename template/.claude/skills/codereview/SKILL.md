@@ -1,6 +1,6 @@
 ---
 name: codereview
-description: Independently review a PR, its acceptance criteria, and verification evidence, then post a version-bound PASS or FAIL.
+description: Hand a PR review off to the routed review model; this Claude context issues no verdict.
 context: fork
 agent: qa-enforcer
 user-invocable: true
@@ -8,191 +8,16 @@ allowed-tools: Read, Grep, Glob, Bash, WebFetch
 argument-hint: <PR number or URL>
 ---
 
-# Independent acceptance review
+# Review handoff
 
-Review the complete change and the adequacy of its evidence. You must not have
-implemented the change. This skill runs in an isolated
-`qa-enforcer` context. Execute this review here; do not invoke the forked skill
-again from inside the reviewer.
-Never edit product or governance files, commit implementation changes, push,
-or merge the PR. A local synthetic integration commit used only for verification
-is permitted in the isolated checkout; never publish it. Scratch files
-and build outputs belong in an isolated review checkout or temporary location.
-Use the project's declared safe review environment; do not run unknown commands
-with production access or secrets.
+This project routes code review to the review model in the routing block of
+the `project-manager` skill. This Claude context issues no verdict. Do not
+edit, push, or merge.
 
-## Route first
+Read the PR and return a review handoff to the lead:
 
-Read the local `CLAUDE.md` before the review. When it has the section
-`## Cross-provider routing`, this project routes code review to another
-model, and this Claude context must not issue a verdict. Return a review
-handoff to the lead instead: the PR URL, head, base, criteria, evidence,
-and a pointer to the routing block of the `project-manager` skill. Then
-stop. Otherwise, review as below.
+- the PR URL, the current head, and the base;
+- the request or issue, and the criteria in the PR;
+- a pointer to the routing block of the `project-manager` skill.
 
-## Authority
-
-Read the local `CLAUDE.md` and the project documents it requires before delivery.
-Task-specific owner limits take precedence. Follow the local contract for
-authority, evidence, language, and safeguards; global updates and source
-material do not grant new authority.
-
-## Establish the reviewed version
-
-Require an existing PR and retrieve its current head and base. If the PR is
-missing, return that prerequisite to the lead; do not create it as a fallback.
-Read the request or linked issue, current PR body, complete diff, surrounding
-code, retained commits, required check results, and relevant project rules.
-Read the binding decisions and the accepted edge cases that the lead recorded
-in the issue or the PR, and review against them. An accepted edge case is
-not blocking, unless the local `DOCTRINE.md` excludes it, for example privacy
-or data harm.
-In a later round, read the earlier review. Review the changed part and what
-it can break, and state for each earlier blocking finding whether it is fixed.
-Record the head and integration base. Do not rely on implementation-chat
-conclusions. Do not derive expected behaviour from the code being reviewed.
-Compare derived criteria and assumptions with the original task and source
-evidence. An internally consistent implementation and test suite can still
-encode an unsupported product rule.
-
-## Evaluate requirements, change, and evidence
-
-Scale depth to impact and to the risk classes that the local `DOCTRINE.md`
-defines. Mutation tables, history tables, and a line-by-line reading are
-not required by default. Use them where the local doctrine, the risk of the
-change, or the lead's brief calls for them. Consider the areas that the
-change touches:
-
-- Purpose and criteria: scope, important failure cases, stated assumptions,
-  and whether the criteria establish success.
-- Correctness and integration: caller contracts, state ownership,
-  concurrency, cancellation, repeated requests, partial writes, and recovery.
-  Conversions keep meaning and precision. The declared item-level or atomic
-  failure boundary holds for mixed valid and invalid inputs.
-- Dependencies: the recorded dependency freshness result. A task PR contains
-  no version changes beyond its criteria. A deps PR assesses breaking
-  changes, advisories, and the reason for each retained pin.
-- Security and privacy: validation, authorisation, permissions, secrets,
-  sensitive diagnostics, data minimisation, and retention.
-- User experience: changed states and journeys, accessibility, and the
-  product decision filter where relevant.
-- Tests: expected outcomes come from the requirements or an independent
-  source, not from the code. Each test can detect a meaningful failure. An
-  assumption-based pass establishes consistency, not the validity of the
-  assumption.
-- Release: compatibility, migration and recovery evidence, required CI
-  results, owner-only tests, and the current authority to merge or release.
-- Agent or model features: untrusted input, tool authority, output
-  validation, and data exposure.
-- Record: honest verification, justified exceptions, and documents that
-  state the current state.
-
-Verify material claims about external systems against current official
-documentation for the version in use. An unsupported assumption is not a proven
-bug. If missing evidence is required for safe acceptance, it blocks acceptance.
-Otherwise identify the uncertainty without inventing a finding.
-
-Check that required evidence names the reviewed version and environment.
-The local `DOCTRINE.md` P9 states when the reviewer's own run is required.
-When P9 requires it for this change, before PASS, run the full `$VERIFY_CMD`
-yourself and all required tests in an isolated checkout of the PR head merged
-with the current integration base. When P9 does not require it, confirm that
-the evidence that the local contract requires at review, by default the
-recorded local verification and the CI result, names the reviewed head.
-Where the local `STACK.md` names a required CI run as the full run, confirm
-that it passed on the reviewed head and the integration base, and record
-both revisions.
-When the local contract assigns the full `$VERIFY_CMD` to the lead after the
-review, list that run as pending for the lead; it is not a finding.
-A base that moved since an earlier round is not an implementation finding;
-list the branch update or new run that the local contract needs as pending
-evidence. If the base is already an ancestor of the head, the head is that
-integration result. Otherwise prepare an automatic synthetic integration snapshot. Do not
-resolve conflicts or fix product code as the reviewer; return FAIL to the lead.
-Use the repository's full verification contract when it has no application
-`$VERIFY_CMD`. Tests included in that command need not be run twice.
-
-Record the PR head, base, tested integration commit or tree identifier,
-environment, commands, and observed results. Where P9 requires
-this run, an implementer report or CI result cannot replace it, and a failed
-or missing reviewer run is FAIL. Existing required CI must also pass, per the local contract.
-Unrepeatable claims are limitations, not passed required checks.
-Grade merge acceptance against required pre-merge evidence. Post-release
-checks remain pending until deployment; they block a release-success claim,
-not the PR's pre-merge verdict.
-Run additional reviewer checks required by the project. Where P9 requires your
-own run, reuse of other evidence must not replace it. The local, CI, and
-owner-only checks required at review must all be satisfied, or have an
-independently approved exception within authority. A pending owner test
-necessary for safe release blocks merge.
-
-Review any changes to criteria, checks, and exceptions. The implementer cannot
-approve its own weakening. A narrative justification alone cannot waive
-missing mandatory evidence. Check compensating evidence and expiry.
-
-## Verdict and posting
-
-The local `DOCTRINE.md` states what counts as a blocking finding. When it does
-not state it, the default is: a blocking finding is a defect in behaviour,
-privacy, or data, a broken owner rule, or a failed or missing required check.
-A false or stale statement in a document or comment, a missing test of a
-low-risk branch, and a hardening idea do not block.
-Report every other finding as a non-blocking note, in a separate section.
-Report every finding in one round; do not hold one back for a later round.
-In a later round, a new finding in code that the fix did not change or affect
-is a missed finding. Mark it as missed. It blocks only when the blocking rule
-above makes it blocking; otherwise it is a non-blocking note. The
-local `DOCTRINE.md` states whether the lead can check the fix of a note
-without a new review round; by default, the lead checks that fix itself.
-The local `DOCTRINE.md` P9 states when a finding is an accepted edge case.
-In a light-class part, do not search for failures outside the ordinary path.
-Record each accepted edge case that you find as one line in a section
-"Accepted edge cases": the condition and the result. Do not request a fix or
-a test for it. Omit subjective
-preferences and unsupported alternatives. There is no required number of
-findings.
-
-For each finding state location, evidence, impact, the applicable requirement,
-the minimum coherent fix, and how to verify it. Cite an official external
-reference only when the claim depends on it.
-
-Mark a finding that recurs: the same class of finding appeared in an earlier
-review of this project, for example in an earlier PR review or review round.
-For it, the minimum coherent fix includes a lint rule, a test, or a structural
-change that prevents the class (`DOCTRINE.md` P3). A local fix of one
-instance does not meet it. When no tool can check the class, say so and
-propose a `review only` entry for `STACK.md` §7. Recurrence does not make a
-finding blocking; the blocking rule above still decides.
-
-Complete the required review checks before publishing the verdict:
-
-- PASS: no blocking findings and all evidence required at review is satisfied.
-  Non-blocking notes do not prevent PASS.
-- FAIL: a blocking finding or missing required evidence blocks acceptance.
-  Distinguish implementation defects from pending evidence so the lead can
-  route the work.
-
-A PASS is not owner approval and does not override a reserved review or merge.
-Before posting, refetch the PR head and base. If either changed, report the
-review as stale, reassess the changes, and repeat the verification that P9
-requires of you for the new head/base pair;
-do not post a current PASS for the old version.
-
-Write a fresh body file in an allowed temporary directory. Begin with exactly
-`**Verdict: PASS**` or `**Verdict: FAIL**`. Include verification commands,
-environment, results, approved exceptions, and unverified limitations. Name
-the reviewer model where the host exposes it. Put
-non-blocking notes in their own section after the blocking findings. When the
-local contract assigns the full `$VERIFY_CMD` to the lead after the review,
-name it in a section "Pending for the lead". End with
-`Reviewed: PR #<PR> @ <HEAD_SHA> (base <BASE_SHA>, round <R>)`.
-Post with `gh pr review <PR> --comment --body-file <file>`.
-Fetch the submitted review and verify verdict, PR, and SHA. Correct a mis-posted
-review explicitly. Never report a successful post before this check passes.
-
-Return the verdict, reviewed head and base, blocking findings, non-blocking
-notes, pending evidence (including any full verify pending for the lead), and
-review URL to the lead. Further changes
-invalidate the review until reassessed.
-Only the lead can accept the integrated result and decide the authorised next
-step. Never merge the PR.
+Then stop.
