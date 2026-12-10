@@ -335,9 +335,10 @@ release and recovery responsibilities.
 
 ## Decisions and writing
 
-In target projects, the distributed doctrine permits short `docs/adr/` records
-for significant durable decisions, read only as needed. Backlog and history
-remain in GitHub.
+In target projects, the agent writes a short `docs/adr/` record for a
+significant architecture decision or an accepted trade-off. Agent process is
+not an ADR topic. Agents read an ADR only when it affects the task. Backlog
+and history remain in GitHub.
 
 In this setup repository, record decisions in PR descriptions and discussions.
 Do not add local ADR, roadmap, backlog, ledger, or changelog files.
