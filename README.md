@@ -93,7 +93,7 @@ Each role has a fixed model:
 | Role                                                      | Model             | Effort |
 | --------------------------------------------------------- | ----------------- | ------ |
 | `lead-dev`, `consultant`                                  | `claude-opus-5-5` | `high` |
-| `qa-enforcer`                                             | `gpt-6.2-astra`   | `high` |
+| `qa-enforcer`                                             | `gpt-6.3-astra`   | `high` |
 
 The Claude role files pin the Opus roles. The Codex `qa-enforcer` file pins
 the review model. A host cannot pin a model of the other provider, so the

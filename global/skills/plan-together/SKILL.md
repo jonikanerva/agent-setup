@@ -1,6 +1,6 @@
 ---
 name: plan-together
-description: Orchestrate a multi-model planning panel in T3 Code. Spawn Codex (gpt-6.2-astra), Grok (grok-4.7), and Claude (claude-fable-5-2) as delegated tasks. Each model writes an independent plan, the models debate in file-based rounds until they agree, and the orchestrator presents one consensus plan with the decisions that the owner must make. Use when the user asks for a plan, a design, or a comparison that several models must agree on. Planning only; nothing is implemented. Requires the T3 Code orchestration tools.
+description: Orchestrate a multi-model planning panel in T3 Code. Spawn Codex (gpt-6.3-astra), Grok (grok-4.7), and Claude (claude-fable-5-2) as delegated tasks. Each model writes an independent plan, the models debate in file-based rounds until they agree, and the orchestrator presents one consensus plan with the decisions that the owner must make. Use when the user asks for a plan, a design, or a comparison that several models must agree on. Planning only; nothing is implemented. Requires the T3 Code orchestration tools.
 ---
 
 # Plan together
@@ -37,7 +37,7 @@ answers into the brief as owner decisions.
 
 | Name | providerInstanceId | model | options |
 | --- | --- | --- | --- |
-| codex | `codex` | `gpt-6.2-astra` | `reasoningEffort: high` |
+| codex | `codex` | `gpt-6.3-astra` | `reasoningEffort: high` |
 | grok | `grok` | `grok-4.7` | `reasoningEffort: high` |
 | claude | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
 

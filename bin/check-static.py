@@ -37,7 +37,7 @@ COMMANDS = ("FORMAT_CMD", "LINT_CMD", "BUILD_CMD", "TEST_CMD", "VERIFY_CMD")
 # build model. Code review runs on the review model. A model change edits
 # these constants; the check then names each file that still differs.
 BUILD_MODEL = "claude-opus-5-5"
-REVIEW_MODEL = "gpt-6.2-astra"
+REVIEW_MODEL = "gpt-6.3-astra"
 EFFORT = "high"
 BUILD_ROLES = ("consultant", "lead-dev")
 READ_ONLY_ROLES = ("consultant",)
