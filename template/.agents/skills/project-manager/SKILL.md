@@ -37,7 +37,7 @@ same in the Claude and the Codex skill.
 | Work | Roles | T3 provider | Model | T3 options |
 | --- | --- | --- | --- | --- |
 | Implementation and consulting | `lead-dev`, `consultant` | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
-| Code review | `qa-enforcer` | `codex` | `gpt-6.2-astra` | `reasoningEffort: high` |
+| Code review | `qa-enforcer` | `codex` | `gpt-6.3-astra` | `reasoningEffort: high` |
 <!-- routing:end -->
 
 Your own edits use the session model. In T3 Code, call
