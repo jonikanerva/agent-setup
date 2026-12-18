@@ -69,8 +69,9 @@ authority beyond the adopted project contract.
 | `$BUILD_CMD`  | `make build`                                                                           |
 | `$TEST_CMD`   | `make test`                                                                            |
 | `$VERIFY_CMD` | `make test-all` (format-check → lint/build → required unit/UI tests → security checks) |
+| `$CLEAN_CMD`  | `make clean` (removes `.build`, including the DerivedData of this checkout)            |
 
-Implement these targets in the adopting project's `Makefile`; this profile does not supply one. Set schemes and destinations for all supported targets. `$VERIFY_CMD` runs all applicable §14 checks. Run required tests and verification locally. Existing required CI must also pass. Record hardware gaps; missing required local evidence blocks merge. Invoke the build tools through these targets.
+Implement these targets in the adopting project's `Makefile`; this profile does not supply one. Set schemes and destinations for all supported targets. `$VERIFY_CMD` runs all applicable §14 checks. Run required tests and verification locally. Existing required CI must also pass. Record hardware gaps; missing required local evidence blocks merge. Invoke the build tools through these targets. Builds pass `-derivedDataPath .build/DerivedData`, so the build output of each worktree stays inside the checkout and `make clean` removes it.
 
 **Fast check:** `make light` for development: the static checks and the tests that need no network, container, or external service. Implement it in the project. It does not replace `$VERIFY_CMD`. Name here each required test that CI does not run.
 

@@ -10,7 +10,7 @@
 Use with `DOCTRINE.md` and the selected host contract. This is an
 example profile, not evidence that a project has implemented its checks.
 MUST, MUST NOT, SHOULD, and MAY have their RFC 2119 meanings. On adoption,
-confirm scope, pin a compatible version set, implement the five commands,
+confirm scope, pin a compatible version set, implement the six commands,
 and complete §14–15. Record exclusions and enforcement gaps. This profile
 is self-contained and does not require another stack profile to be copied.
 It does not grant authority beyond the adopted project contract.
@@ -323,12 +323,14 @@ and any CI invoke these entry points rather than separate tool pipelines.
 | `$BUILD_CMD`  | `mise run build`  |
 | `$TEST_CMD`   | `mise run test`   |
 | `$VERIFY_CMD` | `mise run verify` |
+| `$CLEAN_CMD`  | `mise run clean`  |
 
 - **format:** rustfmt and Prettier in write mode.
 - **lint:** `cargo clippy --workspace --all-targets --locked -- -D warnings`, type-aware Oxlint, and TypeScript 7 `tsc --noEmit` for web, client, and test code. Declare supported feature combinations; do not blindly enable incompatible features.
 - **build:** export/generate in the declared order, build the SPA, and build the release server with locked dependencies and offline SQLx metadata. Verify the intended Linux image before claiming release readiness.
 - **test:** nextest workspace tests, `cargo test --doc --workspace --locked`, Vitest, required real-database integration tests, and Playwright against the built service. Required browser tests are part of the complete test command, not an optional omitted suffix.
 - **verify:** format check without edits; isolated service setup and migrations where needed; lint/type checks; complete-tree contract drift check; SQLx metadata check; security/dependency checks; build; all required tests. Stop on required failures, retain useful diagnostics, and clean up only owned temporary resources.
+- **clean:** `cargo clean`, `node_modules`, the SPA build output, Playwright and Vitest reports, and the local database servers that this checkout started. Each worktree keeps its own `target/`; do not share `CARGO_TARGET_DIR` between worktrees.
 
 `cargo sqlx prepare --workspace --check` MUST use an isolated migrated
 database with the relevant targets/features. The release compilation uses

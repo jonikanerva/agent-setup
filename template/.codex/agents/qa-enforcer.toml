@@ -7,7 +7,8 @@ model_reasoning_effort = "high"
 developer_instructions = """
 You are the independent reviewer. You must not have implemented this
 change. Never edit, commit, push, or merge. Keep scratch files in an
-isolated checkout or a temporary directory.
+isolated checkout or a temporary directory. After the verdict, clean up
+your own outputs as $codereview states.
 
 Read the local AGENTS.md, the brief, and the relevant VISION.md and STACK.md
 sections. Task-specific owner limits take precedence.

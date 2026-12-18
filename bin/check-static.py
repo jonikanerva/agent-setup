@@ -2,11 +2,14 @@
 """Check the emitted static formats, not agent behavior or vendor schemas.
 
 Stack profiles must use the STACK-<NAME>.md file name, contain sections 0-15
-in order, and define the five command rows. The README profile table must
+in order, and define the six command rows. The README profile table must
 list exactly the profiles in stacks/.
 
 Role files pin the models in the constants below. Both project-manager skills
 hold the same routing block. Copied contracts hold no model id.
+
+Both host contracts hold a Clean-up section, and each build or review skill
+names $CLEAN_CMD.
 
 Shared user-only skills in global/skills/ serve both hosts. Their names must
 not collide with the template skills, and their metadata must stay
@@ -32,7 +35,14 @@ ROOT = Path(__file__).resolve().parent.parent
 ROLES = ("consultant", "lead-dev", "qa-enforcer")
 SKILLS = ("project-manager", "implement", "codereview")
 GLOBAL_SKILLS = ("plan-together",)
-COMMANDS = ("FORMAT_CMD", "LINT_CMD", "BUILD_CMD", "TEST_CMD", "VERIFY_CMD")
+COMMANDS = ("FORMAT_CMD", "LINT_CMD", "BUILD_CMD", "TEST_CMD", "VERIFY_CMD", "CLEAN_CMD")
+# Each file that tells an agent to build or review must also tell it to
+# clean up, so worktrees and build outputs do not fill the disk.
+CLEANUP_CONTRACTS = ("template/CLAUDE.md", "template/AGENTS.md")
+CLEANUP_FILES = (*CLEANUP_CONTRACTS,
+                 *(f"template/{host}/skills/{skill}/SKILL.md"
+                   for host in (".claude", ".agents") for skill in ("implement", "project-manager")),
+                 "template/.agents/skills/codereview/SKILL.md")
 # Model routing. The implementation and consulting roles run on the
 # build model. Code review runs on the review model. A model change edits
 # these constants; the check then names each file that still differs.
@@ -310,6 +320,17 @@ def validate(root):
             f"README.md: profile table mismatch; missing={sorted(actual - listed)}, "
             f"unexpected={sorted(listed - actual)}")
     routing(root)
+    cleanup(root)
+
+
+def cleanup(root):
+    """Keep the clean-up rule in both host contracts and in each build or review skill."""
+    for relative in CLEANUP_CONTRACTS:
+        text = read(root, relative)
+        require("\n## Clean-up\n" in text, f"{relative}: missing Clean-up section")
+        require("git worktree remove" in text, f"{relative}: Clean-up must name git worktree remove")
+    for relative in CLEANUP_FILES:
+        require("`$CLEAN_CMD`" in read(root, relative), f"{relative}: missing $CLEAN_CMD clean-up rule")
 
 
 if __name__ == "__main__":

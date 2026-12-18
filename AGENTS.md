@@ -48,9 +48,9 @@ reservation of review, testing, or merge always applies.
 
 Shared doctrine and host instructions remain technology-neutral. Concrete
 technology and commands belong in STACK.md. Host contracts, agents, and
-skills use the five named commands: $FORMAT_CMD, $LINT_CMD, $BUILD_CMD,
-$TEST_CMD, $VERIFY_CMD. This source bundle uses the verification contract below
-instead of an application VISION.md or STACK.md.
+skills use the six named commands: $FORMAT_CMD, $LINT_CMD, $BUILD_CMD,
+$TEST_CMD, $VERIFY_CMD, $CLEAN_CMD. This source bundle uses the verification
+contract below instead of an application VISION.md or STACK.md.
 
 ## Records and safeguards
 

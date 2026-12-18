@@ -47,6 +47,17 @@ you. Do not repeat a valid run.
 - A contributor returns the PR URL, head SHA, and evidence to the lead and
   does not merge.
 
+## Clean up
+
+Apply the Clean-up section of the local `AGENTS.md`.
+
+- When the checks are done, stop each local server and container that you
+  started, and remove your temporary directory.
+- A contributor runs `$CLEAN_CMD` in its worktree before it returns. The
+  lead removes a worktree that it created for a contributor.
+- The lead runs `$CLEAN_CMD` and removes its own task worktree after merge,
+  or when the task stops.
+
 ## Fix a finding
 
 Fix a blocking finding by removal or by reuse of an existing mechanism

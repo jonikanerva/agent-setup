@@ -70,6 +70,12 @@ A merge-triggered deployment is a release: verify the deployed version and
 required post-release checks. Report unavailable release evidence as pending.
 Stop after the assigned task unless a larger work queue was authorised.
 
+Each agent cleans up what it created, so worktrees and build outputs do not
+fill the disk. When a task ends, the agent runs `$CLEAN_CMD` in each task
+worktree. It removes the worktrees, temporary directories, and local servers
+that it or a delegated run created, and reports each resource that remains.
+It never removes what the owner or another agent created.
+
 ## Technical basis
 
 Claude uses [custom subagents](https://code.claude.com/docs/en/sub-agents) and
@@ -186,7 +192,8 @@ orchestration tools.
 The linker replaces only symlinks. It preserves real files and directories.
 It does not install user settings or project contracts. The optional
 `template/.claude/settings.json` contains reference permissions and hooks;
-merge needed controls into existing settings yourself. Native permissions
+merge needed controls into existing settings yourself. After a PR merge, a
+hook reminds the lead to clean up. Native permissions
 and repository protections still apply. A policy document cannot bypass them.
 
 ## Copy roles and workflows into a project
@@ -247,7 +254,7 @@ Review the authority defaults before adoption. Fill product and stack
 placeholders. Implement the named verification commands and the dependency
 freshness and vulnerability checks. Name the hard-line surfaces in
 `STACK.md` §0. Define applicable CI, hardware, release, and recovery checks.
-Record enforcement gaps and exceptions. Keep the five core command names; add
+Record enforcement gaps and exceptions. Keep the six core command names; add
 named checks when needed.
 Copy the PR template separately if useful.
 
@@ -359,12 +366,14 @@ python3 bin/test-setup.py
 The static check parses emitted TOML and JSON, checks metadata and structural
 references, and validates shell syntax. It also checks each stack profile.
 A profile file name must match `STACK-<NAME>.md`. A profile must contain
-sections 0–15 and one row for each of the five commands. The profile table
+sections 0–15 and one row for each of the six commands. The profile table
 in this README must list exactly the files in `stacks/`. A shared skill
 name must not match a template skill name. The model pins of the role
 files, the routing block, and every model id in `template/` and this README
 must match the constants in `bin/check-static.py`. Both `project-manager`
-skills must hold the same routing block. Both template contracts must hold
+skills must hold the same routing block. Both template contracts must hold a
+Clean-up section, and each build or review skill must name `$CLEAN_CMD`.
+Both template contracts must hold
 no model id; `DOCTRINE.md`, `VISION.md`, and
 `stacks/` hold no model id either. The regression
 suite tests malformed artifacts and isolated linking for both hosts,
