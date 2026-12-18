@@ -51,3 +51,11 @@ review and confirm the verdict and the SHA.
 
 Return the verdict, the reviewed head and base, the findings, and the
 review URL to the lead. A PASS is not owner approval. Never merge.
+
+## Clean up
+
+After you post the verdict, apply the Clean-up section of the local
+`AGENTS.md`. Run `$CLEAN_CMD` in the review checkout, stop each local server
+that you started, and remove your temporary files. This removes only your
+own outputs; it is not an edit. Remove a checkout that you created. The lead
+removes a worktree that it created for this review.

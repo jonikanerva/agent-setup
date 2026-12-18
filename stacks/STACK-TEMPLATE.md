@@ -3,7 +3,7 @@
 > **Template — copy to your project as `STACK.md` and replace every `<…>` placeholder.**
 > `<One-sentence summary: language + frameworks + build tooling.>`
 >
-> `DOCTRINE.md` holds the shared rules. The selected host contract defines agent operation and authority. This file gives their concrete application: types, boundaries, commands, budgets, release controls, and evidence. Define all five `$*_CMD` variables in §3. Complete §14–15 before adoption. This profile does not grant authority beyond the project contract.
+> `DOCTRINE.md` holds the shared rules. The selected host contract defines agent operation and authority. This file gives their concrete application: types, boundaries, commands, budgets, release controls, and evidence. Define all six `$*_CMD` variables in §3. Complete §14–15 before adoption. This profile does not grant authority beyond the project contract.
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 3. Build & verify commands
 
-All five variables MUST be defined — every skill and agent dereferences them. Route them through one declared entry point (package scripts, Makefile, …) that is the single source of truth; never invoke the underlying tools directly from commits, CI, or agent scripts.
+All six variables MUST be defined — every skill and agent dereferences them. Route them through one declared entry point (package scripts, Makefile, …) that is the single source of truth; never invoke the underlying tools directly from commits, CI, or agent scripts.
 
 | Variable      | Command                                                                            |
 | ------------- | ---------------------------------------------------------------------------------- |
@@ -61,6 +61,9 @@ All five variables MUST be defined — every skill and agent dereferences them. 
 | `$BUILD_CMD`  | `<…>`                                                                              |
 | `$TEST_CMD`   | `<…>`                                                                              |
 | `$VERIFY_CMD` | `<one command: format-check → lint/type/security checks → build → required tests>` |
+| `$CLEAN_CMD`  | `<one command: remove the build outputs, dependency installs, caches, and temporary files of this checkout>` |
+
+`$CLEAN_CMD` frees the disk space of one checkout. It removes the build output, dependency installs, caches, test reports, and temporary files that the commands above create inside the checkout. It stops and removes the local servers that this checkout started. It names each path explicitly. It never runs `git clean`, and it keeps tracked files, uncommitted source files, and ignored files that hold local configuration or secrets, such as `.env`. It does not touch shared caches outside the checkout. A second run does nothing.
 
 Name additional checks below. A dependency maintenance task uses the freshness and vulnerability checks.
 

@@ -85,15 +85,30 @@ Before merge, confirm:
   by a fix that the review rule above does not send back to review.
 - The criteria are met, and the PR states what was not verified.
 
-When the owner reserved review or merge, return a ready PR and stop.
+When the owner reserved review or merge, return a ready PR, clean up as
+below, and stop.
 Otherwise merge with a merge commit. Never push to `main` or bypass a
 protection. Follow the release procedure in `STACK.md` and verify the
 deployed version. Report missing release access as pending.
 
+## Clean up
+
+Apply the Clean-up section of the local `CLAUDE.md`. After merge:
+
+- Run `$CLEAN_CMD` in each worktree of the task.
+- Remove each worktree that you created, or that a delegated run created
+  for the task: the implementation worktrees and the worktree of each
+  review round. In T3 Code, `t3_worktree_list` shows them.
+- Delete the merged local branch and run `git worktree prune`.
+
+When the owner reserved merge, remove the review worktrees and your
+temporary files, and keep the task worktree for the owner.
+
 ## Report
 
 Start with the fact the owner most needs. Then give the outcome, the PR and
-review links, the verified version, and what was not verified. Stop after
+review links, the verified version, what was not verified, and each
+resource that remains after clean-up. Stop after
 the assigned task. Report follow-up needs; do not start them.
 
 Dependency maintenance is its own task. Run it only when the owner starts

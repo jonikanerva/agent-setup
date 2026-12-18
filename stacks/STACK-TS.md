@@ -67,6 +67,7 @@ authority beyond the adopted project contract.
 | `$BUILD_CMD`  | `pnpm build`                                                                        |
 | `$TEST_CMD`   | `pnpm test`                                                                         |
 | `$VERIFY_CMD` | `pnpm test-all` (format-check → type/lint/security checks → build → required tests) |
+| `$CLEAN_CMD`  | `pnpm clean` (build output, coverage, test reports, build caches, `node_modules`)    |
 
 Implement these scripts in the adopting project; this profile does not supply `package.json`. Bootstrap with `mise install` (pinned Node/pnpm versions). The `package.json` scripts are the single source of truth. Never invoke `eslint`, `tsc`, `vitest`, or `vite` directly from commits, CI, or agent scripts.
 

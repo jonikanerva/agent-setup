@@ -210,6 +210,7 @@ Bootstrap the environment with `mise install` (provisions the pinned Node/pnpm v
 | `$BUILD_CMD`  | `pnpm build`  |
 | `$TEST_CMD`   | `pnpm test`   |
 | `$VERIFY_CMD` | `pnpm verify` |
+| `$CLEAN_CMD`  | `pnpm clean`  |
 
 Implement these script semantics in the adopting project:
 
@@ -217,6 +218,7 @@ Implement these script semantics in the adopting project:
 pnpm verify:quick = format check → typecheck → lint → build → unit tests
 pnpm test         = unit → required property and contract tests
 pnpm verify       = verify:quick → required property and contract tests → required browser tests → security checks
+pnpm clean        = remove dist, coverage, test reports, build caches, and node_modules in every package
 ```
 
 `verify:quick` is only a development subset. Run the full `$VERIFY_CMD`

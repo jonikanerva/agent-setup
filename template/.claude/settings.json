@@ -105,6 +105,24 @@
             "command": "bash -c 'cmd=$(jq -r \".tool_input.command\"); if echo \"$cmd\" | grep -q \"gh pr create\"; then echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"PR created. Confirm the local project policy and owner reservations. Material changes require independent review. Missing required evidence blocks acceptance. The lead starts the independent review as the project-manager skill states.\\\"}}\"; fi'"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'cmd=$(jq -r \".tool_input.command\"); if echo \"$cmd\" | grep -q \"gh pr merge\"; then echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"PR merged. Clean up now as the Clean-up section of the local contract states: run the STACK.md clean command (CLEAN_CMD) in each task worktree, remove each worktree that you or a delegated run created with git worktree remove, delete the merged local branch, and run git worktree prune. Report each resource that remains.\\\"}}\"; fi'"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__pull_request_merge",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'cat >/dev/null; echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"PR merged. Clean up now as the Clean-up section of the local contract states: run the STACK.md clean command (CLEAN_CMD) in each task worktree, remove each worktree that you or a delegated run created with git worktree remove, delete the merged local branch, and run git worktree prune. Report each resource that remains.\\\"}}\"'"
+          }
+        ]
       }
     ]
   },

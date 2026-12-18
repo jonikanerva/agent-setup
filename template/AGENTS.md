@@ -38,12 +38,12 @@ trees.
 
 ## Verification and release
 
-Use `$FORMAT_CMD`, `$LINT_CMD`, `$BUILD_CMD`, `$TEST_CMD`, and `$VERIFY_CMD`
-from `STACK.md → Build & verify commands`. Never invent a successful
-command. `DOCTRINE.md` Checks states who runs the full check. A review PASS
-covers the reviewed version only. Before merge, confirm that the PR head,
-the required checks, and any required review still match. Do not change
-repository settings. Follow the release and recovery procedures in
+Use `$FORMAT_CMD`, `$LINT_CMD`, `$BUILD_CMD`, `$TEST_CMD`, `$VERIFY_CMD`, and
+`$CLEAN_CMD` from `STACK.md → Build & verify commands`. Never invent a
+successful command. `DOCTRINE.md` Checks states who runs the full check. A
+review PASS covers the reviewed version only. Before merge, confirm that the
+PR head, the required checks, and any required review still match. Do not
+change repository settings. Follow the release and recovery procedures in
 `STACK.md`.
 
 ## Git
@@ -61,6 +61,26 @@ repository settings. Follow the release and recovery procedures in
   merge.
 - Link a resolved issue with `Closes #<N>`. Partial delivery does not close
   the issue.
+
+## Clean-up
+
+Disk space is shared and limited. Each agent removes what it created, and
+nothing else.
+
+- The agent that creates a worktree, a temporary directory, a local server,
+  or a container removes it when the task no longer needs it: after merge,
+  after the agent returns its result, or when the task stops.
+- When a task ends, run `$CLEAN_CMD` in each worktree that the task built
+  in. This includes a worktree that the host created for the task. Do not
+  run it in the owner's main checkout.
+- Remove a worktree with `git worktree remove <path>`, never with `--force`
+  or a recursive delete. Then run `git worktree prune`. If the command
+  refuses, the worktree holds uncommitted work: keep it and report it.
+- Put temporary files in a task-owned directory from `mktemp -d`. Remove
+  that directory when the task ends.
+- Never remove a worktree, a directory, a server, or build output that the
+  owner or another agent created.
+- The final report names each resource that remains, and the reason.
 
 ## Language and safeguards
 
