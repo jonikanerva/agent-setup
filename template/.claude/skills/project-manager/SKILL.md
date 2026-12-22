@@ -38,7 +38,7 @@ same in the Claude and the Codex skill.
 <!-- routing:start -->
 | Work | Roles | T3 provider | Model | T3 options |
 | --- | --- | --- | --- | --- |
-| Implementation and consulting | `lead-dev`, `consultant` | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Implementation and consulting | `lead-dev`, `consultant` | `claudeAgent` | `claude-opus-5-6` | `effort: high` |
 | Code review | `qa-enforcer` | `codex` | `gpt-6.3-astra` | `reasoningEffort: high` |
 <!-- routing:end -->
 
