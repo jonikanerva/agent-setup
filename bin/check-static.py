@@ -46,7 +46,7 @@ CLEANUP_FILES = (*CLEANUP_CONTRACTS,
 # Model routing. The implementation and consulting roles run on the
 # build model. Code review runs on the review model. A model change edits
 # these constants; the check then names each file that still differs.
-BUILD_MODEL = "claude-opus-5-5"
+BUILD_MODEL = "claude-opus-5-6"
 REVIEW_MODEL = "gpt-6.3-astra"
 EFFORT = "high"
 BUILD_ROLES = ("consultant", "lead-dev")

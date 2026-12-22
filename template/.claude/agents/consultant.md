@@ -2,7 +2,7 @@
 name: consultant
 description: Read-only consultant for one bounded design, product, or assumption question that needs a separate context.
 tools: Read, Grep, Glob, Bash, WebFetch
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 

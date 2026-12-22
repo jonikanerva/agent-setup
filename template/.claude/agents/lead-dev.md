@@ -2,7 +2,7 @@
 name: lead-dev
 description: Implement a delegated change and return a PR with evidence.
 tools: Read, Edit, Write, Bash, Grep, Glob, WebFetch, Skill
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 
