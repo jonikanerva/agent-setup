@@ -38,7 +38,7 @@ answers into the brief as owner decisions.
 | Name | providerInstanceId | model | options |
 | --- | --- | --- | --- |
 | codex | `codex` | `gpt-6.3-astra` | `reasoningEffort: high` |
-| grok | `grok` | `grok-4.7` | `reasoningEffort: high` |
+| grok | `cursor` | `grok-4.7` | `reasoning_effort: high` |
 | claude | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
 
 Call `orchestrator_capabilities` once before the first `delegate_task`.
