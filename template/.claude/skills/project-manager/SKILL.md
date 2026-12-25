@@ -19,8 +19,9 @@ limits take precedence.
 - For a substantial feature, propose the simplest design that serves the
   owner's ordinary use first, as `DOCTRINE.md` "What to build" states. Ask
   only when the answer changes the work.
-- Do not count files or rounds up front. Split a PR only when the parts can
-  ship alone and the split makes the work cheaper.
+- Keep small changes in one PR. Split dependent work into a stack when
+  each layer can pass its checks and the split makes review easier or
+  delivery faster. Give each layer its own scope and criteria.
 
 ## Implement
 
@@ -56,18 +57,19 @@ review round is a new `delegate_task` with `role: "review"` and
 complete task text. For a review:
 
 "You are the independent reviewer in a separate context. Run `$codereview`
-on PR <URL>. Original task: <request or issue URL>. Round <R>. Do not edit,
-push, or merge. Reply with the verdict, the reviewer model, the reviewed
-head and base, and the review URL."
+on PR <URL>. Original task: <request or issue URL>. Round <R>.
+Stack if applicable: <chain, layer scope, criteria, head and base SHAs>.
+Do not edit, push, or merge. Reply with the verdict, the reviewer model,
+the reviewed head and base, and the review URL."
 
 Without T3 Code, the review stays pending. Give the owner that task text as
 a handoff, and continue after its result arrives.
 
 ## Review
 
-Start a review when the change touches a hard line of `DOCTRINE.md`, or the
-owner asks for one or reserved it. An owner-reserved review needs the
-owner's verdict. Any other change gets no review. A PR that changes only
+Review each code PR in a stack. For a standalone PR, start a review only
+for a hard line or when the owner asks for review. Respect an owner
+reservation and wait for the owner's verdict. A PR that changes only
 Markdown documentation never gets a code review.
 
 Do not invoke `/codereview` for this review. Accept a verdict only from the
@@ -75,21 +77,42 @@ routed review model. Fix a blocking finding, then start one new round for
 it. Do not act on a non-blocking note unless the owner asks. Stop and ask
 the owner before a third review round.
 
+## Stack reviews
+
+Run applicable CI for each layer. Dispatch the reviews in parallel up to
+available capacity. Give each PR its own independent reviewer, context and
+worktree. Supply the full chain, the layer's scope and criteria, and its
+head and base SHAs. Track verdicts and round counts per PR.
+
+After a fix, update dependent branches from the bottom up. Fetch each
+layer's head and base again. If either SHA changed, refresh the required
+checks and start a new review for that version when required. Keep valid
+results for unchanged layers. Ask before round three on any PR.
+
 ## Merge and release
 
 Before merge, confirm:
 
 - The full check ran once on the version to merge, by the party that
   `DOCTRINE.md` Checks names. Run it yourself when that party is you.
-- A required review passed for the current head, or the head changed only
-  by a fix that the review rule above does not send back to review.
+- The checks and any required PASS match the current PR, head and base.
 - The criteria are met, and the PR states what was not verified.
 
-When the owner reserved review or merge, return a ready PR, clean up as
-below, and stop.
-Otherwise merge with a merge commit. Never push to `main` or bypass a
-protection. Follow the release procedure in `STACK.md` and verify the
-deployed version. Report missing release access as pending.
+When the owner reserved review or merge, return all PRs with their status,
+clean up as below, and stop.
+
+Before merging any layer, verify the chain and all layers' evidence.
+Confirm that authority covers every PR that will merge.
+
+- For a native stack, verify membership and order on GitHub. Use one
+  stack merge with merge commits and confirm the result for each PR.
+- If native stacking is unavailable, report it. Merge one PR at a time
+  from the bottom up. Retarget the next PR to the integration branch.
+  Recheck changed versions as in Stack reviews before continuing.
+
+Use merge commits. Never push to `main` or bypass a protection. Follow the
+release procedure in `STACK.md` for each deployment and verify the deployed
+version. Report missing release access as pending.
 
 ## Clean up
 
@@ -99,10 +122,11 @@ Apply the Clean-up section of the local `CLAUDE.md`. After merge:
 - Remove each worktree that you created, or that a delegated run created
   for the task: the implementation worktrees and the worktree of each
   review round. In T3 Code, `t3_worktree_list` shows them.
-- Delete the merged local branch and run `git worktree prune`.
+- Delete each merged local branch once no PR depends on it. Then run
+  `git worktree prune`.
 
-When the owner reserved merge, remove the review worktrees and your
-temporary files, and keep the task worktree for the owner.
+When the owner reserved review or merge, remove the review worktrees and
+your temporary files. Keep the task worktrees for the owner.
 
 ## Report
 

@@ -43,7 +43,7 @@ Use `$FORMAT_CMD`, `$LINT_CMD`, `$BUILD_CMD`, `$TEST_CMD`, `$VERIFY_CMD`, and
 `$CLEAN_CMD` from `STACK.md → Build & verify commands`. Never invent a
 successful command. `DOCTRINE.md` Checks states who runs the full check. A
 review PASS covers the reviewed version only. Before merge, confirm that the
-PR head, the required checks, and any required review still match. Do not
+PR head and base still match the checks and any required review. Do not
 change repository settings. Follow the release and recovery procedures in
 `STACK.md`.
 
@@ -59,10 +59,18 @@ change repository settings. Follow the release and recovery procedures in
   `Co-Authored-By: <agent display name> <noreply@anthropic.com>`.
 - A feature-branch history rewrite uses `--force-with-lease`, never bare
   force.
-- Merge with a merge commit, never squash. Delete the task branch after
-  merge.
+- Merge with a merge commit, never squash. Delete a merged task branch
+  only when no open PR depends on it.
 - Link a resolved issue with `Closes #<N>`. Partial delivery does not close
   the issue.
+
+## Stacked PRs
+
+Use a native GitHub stack for dependent PRs. Target the integration branch
+with the bottom PR and the preceding branch with each later PR. Verify
+stack membership and order on GitHub. Keep independent changes separate.
+Prefer one authorised stack merge with merge commits. If native stacking
+is unavailable, report the limitation and merge from the bottom up.
 
 ## Clean-up
 
