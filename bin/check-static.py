@@ -321,6 +321,24 @@ def validate(root):
             f"unexpected={sorted(listed - actual)}")
     routing(root)
     cleanup(root)
+    stack_rules(root)
+
+
+def stack_rules(root):
+    """Compare shared stack instructions without comparing host-specific routing."""
+    for skill, heading in ((None, "Stacked PRs"), ("implement", "Stacked PRs"),
+                           ("project-manager", "Stack reviews"),
+                           ("project-manager", "Merge and release")):
+        sections = []
+        for host, contract in ((".claude", "CLAUDE"), (".agents", "AGENTS")):
+            relative = (f"template/{host}/skills/{skill}/SKILL.md" if skill
+                        else f"template/{contract}.md")
+            parts = re.split(rf"^## {re.escape(heading)}$", read(root, relative), flags=re.M)
+            require(len(parts) == 2, f"{relative}: expected one {heading} section")
+            section = re.split(r"^## ", parts[1], maxsplit=1, flags=re.M)[0].strip()
+            require(section, f"{relative}: empty {heading} section")
+            sections.append(section)
+        require(sections[0] == sections[1], f"{skill or 'contracts'}: {heading} sections differ")
 
 
 def cleanup(root):

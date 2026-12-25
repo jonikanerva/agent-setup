@@ -54,6 +54,11 @@ comment.
 - For a hard-line change, the reviewer confirms that run or runs
   `$VERIFY_CMD` once. For any other change, the lead does this. Never repeat a
   valid run.
+- For dependent PRs in a stack, apply the checks to each layer. Each
+  code PR also needs an independent review, even outside the hard lines.
+  These rules also apply when native stacking is unavailable. Keep the
+  same responsibilities for the full check. Block the whole stack until
+  every layer has the required evidence for its current head and base.
 - A PR that changes only Markdown documentation gets no code review and runs
   only the static checks.
 - Never weaken or suppress a check to get a pass. Fix the cause.

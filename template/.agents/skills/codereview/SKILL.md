@@ -21,6 +21,11 @@ surrounding code, and the check results. Judge against the request,
 review. In a later round, review the fix and what it can break, and state
 whether each earlier blocking finding is fixed.
 
+For a stack, read the dependency chain. Review this layer's complete diff
+against its immediate base and check how it uses the lower layers. Judge
+the layer against its own criteria and the original task. Report a fault
+in a lower layer to the lead with the affected PR number.
+
 Look at the ordinary path and the hard lines of `DOCTRINE.md`. Do not search
 for rare failures outside them.
 
@@ -41,9 +46,10 @@ is one line in a section "Notes". A PASS with no findings is normal.
 - PASS: no blocking finding, and the required checks pass.
 - FAIL: a blocking finding, or a failed or missing required check.
 
-Before posting, fetch the head and base again. If either changed, review the
-new version; do not post a PASS for the old one. Write the body to a new
-temporary file. Begin with exactly `**Verdict: PASS**` or
+Before posting, fetch the head and base again. If either changed, stop
+and tell the lead to start a new round. Do not post a stale verdict.
+Write the body to a new temporary file.
+Begin with exactly `**Verdict: PASS**` or
 `**Verdict: FAIL**`. Name the reviewer model. End with
 `Reviewed: PR #<PR> @ <HEAD_SHA> (base <BASE_SHA>, round <R>)`. Post with
 `gh pr review <PR> --comment --body-file <file>`, then fetch the posted

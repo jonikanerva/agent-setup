@@ -5,13 +5,16 @@ Remove instructions and replace placeholders before saving. -->
 
 <What this change does. Link a resolved issue with Closes #N.>
 
+<!-- For a stack, list the PRs in dependency order, identify this layer,
+and state its scope and acceptance criteria. -->
+
 ## Why
 
 <The request or the problem.>
 
 ## How verified
 
-<Checks and tests run, on which head, and the result. The full check: who
+<Checks and tests run, on which head and base, and the result. The full check: who
 ran it. Review: required or not, and the link.>
 
 ## Not verified

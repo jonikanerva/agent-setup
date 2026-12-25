@@ -15,6 +15,16 @@ Use a task-owned feature branch. On `main`, create
 `feat|fix|chore|docs/<topic>`. Use a separate worktree when requested or
 needed to protect other work. Never revert another contributor's edits.
 
+## Stacked PRs
+
+Create one branch per layer in the same repository. Start from the
+integration branch, then branch from the preceding layer each time.
+Open PRs in that order with the same bases. Create the native GitHub stack
+and verify its membership and order on GitHub. Branch targets alone do
+not prove membership. Report unavailable native support to the lead.
+Record the chain, layer scope, criteria and evidence in each PR. Use a
+closing keyword only on the PR that completes the issue.
+
 ## Build
 
 - Follow `DOCTRINE.md` "What to build" and "Code", and the `STACK.md`
@@ -44,8 +54,8 @@ you. Do not repeat a valid run.
 - Open or update the PR with the project PR template: what, why, how you
   verified it, and what you did not verify. Link a resolved issue with
   `Closes #<N>`.
-- A contributor returns the PR URL, head SHA, and evidence to the lead and
-  does not merge.
+- A contributor returns the PR URL, head and base SHAs, and evidence to the lead.
+  The contributor does not merge.
 
 ## Clean up
 

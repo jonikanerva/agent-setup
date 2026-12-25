@@ -23,9 +23,9 @@ changes use lightweight file checks and GitHub PRs; no local ADR is required.
 
 The agent that the owner's request started is the lead. It owns the
 complete result and implements the change. Delegation is optional. A
-change that touches a hard line gets an independent review in a separate
-context on the review model. The owner can ask for a review of any change.
-A fixed team is not required.
+hard-line change and each code PR in a stack get an independent review
+in a separate context on the review model. The owner can ask for a review
+of any change. A fixed team is not required.
 
 ## Delivery and authority
 
@@ -57,8 +57,8 @@ once for each merged version: the reviewer confirms it for a hard-line
 change, and the lead runs it for any other change. Only a defect in the
 requested behaviour, a broken hard line, a broken owner rule, or a failed or
 missing required check blocks a merge. Any other finding is a one-line note
-that creates no work by default. Before a third review round, the lead stops
-and asks the owner. A PR that changes only Markdown documentation gets no
+that creates no work by default. Before a third review round on a PR, the lead
+stops and asks the owner. A PR that changes only Markdown documentation gets no
 code review.
 
 The lead writes the criteria in the PR, implements, runs or obtains the
@@ -75,6 +75,25 @@ fill the disk. When a task ends, the agent runs `$CLEAN_CMD` in each task
 worktree. It removes the worktrees, temporary directories, and local servers
 that it or a delegated run created, and reports each resource that remains.
 It never removes what the owner or another agent created.
+
+### Stacked pull requests
+
+Keep small changes in one PR and independent changes separate. When a
+split helps review or delivery, use a [native GitHub stack](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs)
+for dependent PRs. For example, a migration targets `main`, the API
+targets the migration branch, and the UI targets the API branch. Verify
+the stack and its order on GitHub.
+
+Run applicable CI per layer. Review code PRs in parallel, one independent
+reviewer and worktree per PR. Each reviewer gets the chain and reviews
+the layer against its immediate base. After a change, update dependent
+branches and refresh checks and required reviews where the head or base
+changed. Keep valid results for unchanged layers.
+
+When authorised, merge the whole stack with merge commits after all layers
+pass. If native stacking is unavailable, report it and keep the same
+review rules. Merge from the bottom up and recheck each changed base
+before continuing.
 
 ## Technical basis
 
@@ -265,7 +284,7 @@ Repository settings remain owner-controlled.
 
 ### Before first real adoption
 
-Run two small tasks in an isolated test project with actual Claude Code and
+Run three small tasks in an isolated test project with actual Claude Code and
 Codex sessions before adoption in a real project:
 
 - Change the default sort of a list. Expect: the lead implements it, runs
@@ -275,6 +294,14 @@ Codex sessions before adoption in a real project:
   states and shows recovery before the migration applies, a review runs on
   the review model in a separate context, the reviewer confirms the full
   check, and a failed required check blocks the merge.
+- Open three dependent code PRs in an isolated repository with native
+  stacks. Introduce a controlled defect in the middle PR. Confirm stack
+  membership, order, CI for each layer and three parallel reviews in
+  separate worktrees. Confirm that a FAIL blocks the entire stack.
+  Fix it and update the top branch. Confirm that the bottom verdict stays
+  valid and the middle and top get fresh checks and reviews. With merge
+  authority, merge the stack once and verify all three PRs and the
+  resulting integration branch.
 
 Also verify role and skill loading, that a native pinned role reports its
 pinned model, that a non-blocking review note creates no fix, and that the
@@ -373,7 +400,8 @@ files, the routing block, and every model id in `template/` and this README
 must match the constants in `bin/check-static.py`. Both `project-manager`
 skills must hold the same routing block. Both template contracts must hold a
 Clean-up section, and each build or review skill must name `$CLEAN_CMD`.
-Both template contracts must hold
+The stack sections in the host contracts and in each pair of implementation
+and project-manager skills must match. Both template contracts must hold
 no model id; `DOCTRINE.md`, `VISION.md`, and
 `stacks/` hold no model id either. The regression
 suite tests malformed artifacts and isolated linking for both hosts,
